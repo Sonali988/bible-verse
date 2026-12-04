@@ -12,12 +12,15 @@ import {
 } from "../bible/types";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { highlightSegments } from "../lib/highlightSegments";
+import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import {
+  isCrusadeOrder,
   isSingleLanguageOrder,
   visibleVerseScript,
   verseBodyRect,
   type VerseBlockOrder,
 } from "../lib/verseBlockOrder";
+import { ResolumeCrusadeVerseCard } from "./ResolumeCrusadeVerseCard";
 import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
 import {
   absoluteTextBox,
@@ -33,6 +36,7 @@ export type ResolumeVerseCardProps = {
   versionLabelEn: string;
   versionLabelHi: string;
   verseBlockOrder?: VerseBlockOrder;
+  crusadeEnglishCase?: CrusadeEnglishCase;
 };
 
 function titleFlexJustify(
@@ -73,12 +77,27 @@ export function ResolumeVerseCard({
   versionLabelEn,
   versionLabelHi,
   verseBlockOrder = "hi-first",
+  crusadeEnglishCase = "all-caps",
 }: ResolumeVerseCardProps) {
   const [bgLoadFailed, setBgLoadFailed] = useState(false);
 
   useLayoutEffect(() => {
     setBgLoadFailed(false);
   }, [backgroundDataUrl]);
+
+  if (isCrusadeOrder(verseBlockOrder)) {
+    return (
+      <ResolumeCrusadeVerseCard
+        layout={layout}
+        typography={typography}
+        page={page}
+        backgroundDataUrl={backgroundDataUrl}
+        versionLabelEn={versionLabelEn}
+        versionLabelHi={versionLabelHi}
+        crusadeEnglishCase={crusadeEnglishCase}
+      />
+    );
+  }
 
   const hasRasterBg = Boolean(backgroundDataUrl?.trim());
   const combinedTitle = layout.titleHi;

@@ -8,6 +8,7 @@ import {
 } from "../bible/types";
 import { VerseCard } from "../components/VerseCard";
 import { ResolumeVerseCard } from "../components/ResolumeVerseCard";
+import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 import type { ExportVariant } from "./exportVariant";
 import type { PngLayoutSize } from "./renderPng";
@@ -21,6 +22,7 @@ export type ExportRasterProps = {
   englishLabel: string;
   labelHi: string;
   verseBlockOrder: VerseBlockOrder;
+  crusadeEnglishCase: CrusadeEnglishCase;
 };
 
 type HostEntry = {
@@ -109,6 +111,7 @@ export class ExportRasterHost {
             versionLabelEn={page.versionLabelEn ?? props.englishLabel}
             versionLabelHi={page.versionLabelHi ?? props.labelHi}
             verseBlockOrder={props.verseBlockOrder}
+            crusadeEnglishCase={props.crusadeEnglishCase}
           />,
         );
       }

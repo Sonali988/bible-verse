@@ -13,6 +13,7 @@ import {
   scrollPreviewToPage,
   type PreviewScrollTarget,
 } from "../lib/previewScroll";
+import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 
 type DesignContext = {
@@ -21,6 +22,7 @@ type DesignContext = {
   resolumeLayout: LayoutSpec;
   resolumeTypography: TypographySpec;
   verseBlockOrder: VerseBlockOrder;
+  crusadeEnglishCase: CrusadeEnglishCase;
 };
 
 export function usePageQueue(
@@ -75,6 +77,8 @@ export function usePageQueue(
           design.cardLayout,
           design.typography,
           design.verseBlockOrder,
+          "live",
+          design.crusadeEnglishCase,
         ),
         resolumeTypographySizes: computeAutoFitBodyFontOverrides(
           item,
@@ -82,6 +86,7 @@ export function usePageQueue(
           design.resolumeTypography,
           design.verseBlockOrder,
           "resolume",
+          design.crusadeEnglishCase,
         ),
       }));
       setPages((p) => [...p, ...newPages]);
@@ -134,6 +139,8 @@ export function usePageQueue(
               design.cardLayout,
               design.typography,
               design.verseBlockOrder,
+              "live",
+              design.crusadeEnglishCase,
             ),
             resolumeTypographySizes: computeAutoFitBodyFontOverrides(
               updated,
@@ -141,6 +148,7 @@ export function usePageQueue(
               design.resolumeTypography,
               design.verseBlockOrder,
               "resolume",
+              design.crusadeEnglishCase,
             ),
           };
         }),

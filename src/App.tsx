@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { CrusadeEnglishCase } from "./lib/crusadeEnglishCase";
 import { refitPagesBodyFonts } from "./lib/fitVerseBodyFont";
 import type { VerseBlockOrder } from "./lib/verseBlockOrder";
 import type { AppBootstrapData } from "./AppBootstrap";
@@ -72,12 +73,12 @@ export default function App({
       resolumeLayout: design.resolumeLayout,
       resolumeTypography: design.resolumeTypography,
       verseBlockOrder: design.verseBlockOrder,
+      crusadeEnglishCase: design.crusadeEnglishCase,
     },
   );
 
-  const onVerseBlockOrderChange = useCallback(
-    (order: VerseBlockOrder) => {
-      design.setVerseBlockOrder(order);
+  const refitQueueFonts = useCallback(
+    (order: VerseBlockOrder, englishCase: CrusadeEnglishCase) => {
       void document.fonts.ready.then(() => {
         queue.setPages((pages) =>
           refitPagesBodyFonts(
@@ -87,6 +88,7 @@ export default function App({
             design.resolumeLayout,
             design.resolumeTypography,
             order,
+            englishCase,
           ),
         );
       });
@@ -95,10 +97,27 @@ export default function App({
       design.cardLayout,
       design.resolumeLayout,
       design.resolumeTypography,
-      design.setVerseBlockOrder,
       design.typography,
       queue.setPages,
     ],
+  );
+
+  const onVerseBlockOrderChange = useCallback(
+    (order: VerseBlockOrder) => {
+      design.setVerseBlockOrder(order);
+      refitQueueFonts(order, design.crusadeEnglishCase);
+    },
+    [design.crusadeEnglishCase, design.setVerseBlockOrder, refitQueueFonts],
+  );
+
+  const onCrusadeEnglishCaseChange = useCallback(
+    (englishCase: CrusadeEnglishCase) => {
+      design.setCrusadeEnglishCase(englishCase);
+      if (design.verseBlockOrder === "crusade") {
+        refitQueueFonts("crusade", englishCase);
+      }
+    },
+    [design.setCrusadeEnglishCase, design.verseBlockOrder, refitQueueFonts],
   );
 
   useEffect(() => {
@@ -121,12 +140,13 @@ export default function App({
       resolumeLayout: design.resolumeLayout,
       resolumeTypography: design.resolumeTypography,
       verseBlockOrder: design.verseBlockOrder,
+      crusadeEnglishCase: design.crusadeEnglishCase,
       hindiSourceId: bible.hindiSourceId,
       englishSqliteVersionId: bible.englishVersionId,
       backgrounds,
       liveOutputPageId,
     }),
-    [queue.pages, queue.savedSections, design.cardLayout, design.typography, design.resolumeLayout, design.resolumeTypography, design.verseBlockOrder, bible.hindiSourceId, bible.englishVersionId, backgrounds, liveOutputPageId],
+    [queue.pages, queue.savedSections, design.cardLayout, design.typography, design.resolumeLayout, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, bible.hindiSourceId, bible.englishVersionId, backgrounds, liveOutputPageId],
   );
 
   const { sharedSaveState, bgSaveWarning, setBgSaveWarning } = useAppPersistence(
@@ -145,8 +165,9 @@ export default function App({
       englishLabel: bible.englishLabel,
       hindiLabel: bible.hindiLabel,
       verseBlockOrder: design.verseBlockOrder,
+      crusadeEnglishCase: design.crusadeEnglishCase,
     }),
-    [design.cardLayout, design.resolumeLayout, design.typography, design.resolumeTypography, design.verseBlockOrder, cardBackgroundUrl, bible.englishLabel, bible.hindiLabel],
+    [design.cardLayout, design.resolumeLayout, design.typography, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, cardBackgroundUrl, bible.englishLabel, bible.hindiLabel],
   );
 
   const cardExport = useCardExport(exportHostProps);
@@ -310,6 +331,7 @@ export default function App({
                 englishLabel={bible.englishLabel}
                 hindiLabel={bible.hindiLabel}
                 verseBlockOrder={design.verseBlockOrder}
+                crusadeEnglishCase={design.crusadeEnglishCase}
                 previewScale={design.previewScale}
                 previewScaledSize={design.previewScaledSize}
                 previewScaleResolume={design.previewScaleResolume}
@@ -342,12 +364,14 @@ export default function App({
               editRailId={EDIT_RAIL_ID}
               workflowVariant={workflowVariant}
               verseBlockOrder={design.verseBlockOrder}
+              crusadeEnglishCase={design.crusadeEnglishCase}
               cardLayout={design.cardLayout}
               resolumeLayout={design.resolumeLayout}
               typography={design.typography}
               resolumeTypography={design.resolumeTypography}
               onVariantChange={setWorkflowVariant}
               onVerseBlockOrderChange={onVerseBlockOrderChange}
+              onCrusadeEnglishCaseChange={onCrusadeEnglishCaseChange}
               onUpdateCardLayout={design.updateCardLayout}
               onUpdateTypography={design.updateTypography}
               onUpdateResolumeLayout={design.updateResolumeLayout}

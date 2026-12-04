@@ -4,7 +4,8 @@ export type VerseBlockOrder =
   | "hi-first"
   | "en-first"
   | "hi-only"
-  | "en-only";
+  | "en-only"
+  | "crusade";
 
 export const DEFAULT_VERSE_BLOCK_ORDER: VerseBlockOrder = "hi-first";
 
@@ -13,6 +14,7 @@ const VERSE_BLOCK_ORDERS: readonly VerseBlockOrder[] = [
   "en-first",
   "hi-only",
   "en-only",
+  "crusade",
 ];
 
 export function isVerseBlockOrder(raw: unknown): raw is VerseBlockOrder {
@@ -26,10 +28,19 @@ export function normalizeVerseBlockOrder(raw: unknown): VerseBlockOrder {
   return isVerseBlockOrder(raw) ? raw : DEFAULT_VERSE_BLOCK_ORDER;
 }
 
+export function isCrusadeOrder(order: VerseBlockOrder): boolean {
+  return order === "crusade";
+}
+
 export function isSingleLanguageOrder(
   order: VerseBlockOrder,
 ): order is "hi-only" | "en-only" {
   return order === "hi-only" || order === "en-only";
+}
+
+/** Live output keeps the standard left-column card when Resolume uses crusade. */
+export function liveVerseBlockOrder(order: VerseBlockOrder): VerseBlockOrder {
+  return order === "crusade" ? "hi-first" : order;
 }
 
 export function visibleVerseScript(
@@ -37,6 +48,7 @@ export function visibleVerseScript(
 ): "hi" | "en" | "both" {
   if (order === "hi-only") return "hi";
   if (order === "en-only") return "en";
+  if (order === "crusade") return "both";
   return "both";
 }
 
@@ -116,9 +128,10 @@ export function verseTitleRect(
 export type LiveCardBlockKind = "titleHi" | "bodyHi" | "titleEn" | "bodyEn";
 
 export function liveCardBlockSequence(order: VerseBlockOrder): LiveCardBlockKind[] {
-  if (order === "hi-only") return ["titleHi", "bodyHi"];
-  if (order === "en-only") return ["titleEn", "bodyEn"];
-  return order === "en-first"
+  const liveOrder = liveVerseBlockOrder(order);
+  if (liveOrder === "hi-only") return ["titleHi", "bodyHi"];
+  if (liveOrder === "en-only") return ["titleEn", "bodyEn"];
+  return liveOrder === "en-first"
     ? ["titleEn", "bodyEn", "titleHi", "bodyHi"]
     : ["titleHi", "bodyHi", "titleEn", "bodyEn"];
 }
@@ -128,14 +141,15 @@ export function liveCardRect(
   kind: LiveCardBlockKind,
   order: VerseBlockOrder,
 ): Rect {
+  const liveOrder = liveVerseBlockOrder(order);
   switch (kind) {
     case "titleHi":
-      return verseTitleRect(layout, "hi", order);
+      return verseTitleRect(layout, "hi", liveOrder);
     case "titleEn":
-      return verseTitleRect(layout, "en", order);
+      return verseTitleRect(layout, "en", liveOrder);
     case "bodyHi":
-      return verseBodyRect(layout, "hi", order);
+      return verseBodyRect(layout, "hi", liveOrder);
     case "bodyEn":
-      return verseBodyRect(layout, "en", order);
+      return verseBodyRect(layout, "en", liveOrder);
   }
 }

@@ -5,7 +5,13 @@ import {
   type TypographySpec,
   type VersePage,
 } from "../bible/types";
-import { verseBodyRect, type VerseBlockOrder } from "./verseBlockOrder";
+import { computeCrusadeResolumeSizes } from "./crusadeResolumeLayout";
+import type { CrusadeEnglishCase } from "./crusadeEnglishCase";
+import {
+  liveVerseBlockOrder,
+  verseBodyRect,
+  type VerseBlockOrder,
+} from "./verseBlockOrder";
 import { verseBodyEdgePadding } from "./verseBoxStyle";
 import { verseBodyWrapMeasureStyle } from "./verseBodyWrap";
 
@@ -179,9 +185,25 @@ export function computeAutoFitBodyFontOverrides(
   typography: TypographySpec,
   verseBlockOrder: VerseBlockOrder,
   cardVariant: VerseCardMeasureVariant = "live",
+  crusadeEnglishCase: CrusadeEnglishCase = "all-caps",
 ): Pick<PageTypographyOverrides, "bodyFontPxHi" | "bodyFontPxEn"> {
-  if (verseBlockOrder === "hi-only") {
-    const hiRect = verseBodyRect(layout, "hi", verseBlockOrder);
+  if (verseBlockOrder === "crusade" && cardVariant === "resolume") {
+    const sizes = computeCrusadeResolumeSizes(
+      page,
+      layout,
+      typography,
+      crusadeEnglishCase,
+    );
+    return {
+      bodyFontPxEn: sizes.bodyFontPxEn,
+      bodyFontPxHi: sizes.bodyFontPxHi,
+    };
+  }
+
+  const fitOrder = liveVerseBlockOrder(verseBlockOrder);
+
+  if (fitOrder === "hi-only") {
+    const hiRect = verseBodyRect(layout, "hi", fitOrder);
     return {
       bodyFontPxHi: fitVerseBodyFontPx({
         text: page.textHi,
@@ -196,8 +218,8 @@ export function computeAutoFitBodyFontOverrides(
       }),
     };
   }
-  if (verseBlockOrder === "en-only") {
-    const enRect = verseBodyRect(layout, "en", verseBlockOrder);
+  if (fitOrder === "en-only") {
+    const enRect = verseBodyRect(layout, "en", fitOrder);
     return {
       bodyFontPxEn: fitVerseBodyFontPx({
         text: page.textEn,
@@ -213,8 +235,8 @@ export function computeAutoFitBodyFontOverrides(
     };
   }
 
-  const hiRect = verseBodyRect(layout, "hi", verseBlockOrder);
-  const enRect = verseBodyRect(layout, "en", verseBlockOrder);
+  const hiRect = verseBodyRect(layout, "hi", fitOrder);
+  const enRect = verseBodyRect(layout, "en", fitOrder);
 
   return {
     bodyFontPxHi: fitVerseBodyFontPx({
@@ -247,6 +269,7 @@ export function refitPagesBodyFonts(
   resolumeLayout: LayoutSpec,
   resolumeTypography: TypographySpec,
   verseBlockOrder: VerseBlockOrder,
+  crusadeEnglishCase: CrusadeEnglishCase = "all-caps",
 ): VersePage[] {
   return pages.map((page) => ({
     ...page,
@@ -255,6 +278,8 @@ export function refitPagesBodyFonts(
       cardLayout,
       typography,
       verseBlockOrder,
+      "live",
+      crusadeEnglishCase,
     ),
     resolumeTypographySizes: computeAutoFitBodyFontOverrides(
       page,
@@ -262,6 +287,7 @@ export function refitPagesBodyFonts(
       resolumeTypography,
       verseBlockOrder,
       "resolume",
+      crusadeEnglishCase,
     ),
   }));
 }

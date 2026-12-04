@@ -13,13 +13,22 @@ import {
   type TypographySpec,
   type VersePage,
 } from "../bible/types";
+import {
+  DEFAULT_CRUSADE_ENGLISH_CASE,
+  type CrusadeEnglishCase,
+} from "../lib/crusadeEnglishCase";
 import { DEFAULT_VERSE_BLOCK_ORDER, type PersistedState } from "../lib/storage";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 
 type PersistedDesign = Partial<
   Pick<
     PersistedState,
-    "cardLayout" | "typography" | "resolumeLayout" | "resolumeTypography" | "verseBlockOrder"
+    | "cardLayout"
+    | "typography"
+    | "resolumeLayout"
+    | "resolumeTypography"
+    | "verseBlockOrder"
+    | "crusadeEnglishCase"
   >
 >;
 
@@ -39,6 +48,10 @@ export function useCardDesign(persisted: PersistedDesign) {
   const [verseBlockOrder, setVerseBlockOrder] = useState<VerseBlockOrder>(
     () => persisted.verseBlockOrder ?? DEFAULT_VERSE_BLOCK_ORDER,
   );
+  const [crusadeEnglishCase, setCrusadeEnglishCase] =
+    useState<CrusadeEnglishCase>(
+      () => persisted.crusadeEnglishCase ?? DEFAULT_CRUSADE_ENGLISH_CASE,
+    );
 
   const updateCardLayout = useCallback(
     (fn: (prev: LayoutSpec) => LayoutSpec) => {
@@ -159,6 +172,8 @@ export function useCardDesign(persisted: PersistedDesign) {
     resolumeTypography,
     verseBlockOrder,
     setVerseBlockOrder,
+    crusadeEnglishCase,
+    setCrusadeEnglishCase,
     updateCardLayout,
     updateTypography,
     updateResolumeLayout,

@@ -17,6 +17,10 @@ import { newId } from "./id";
 import { notifyLivePresentRefresh } from "./livePresent";
 import { fetchSharedState } from "./remoteStorage";
 import {
+  DEFAULT_CRUSADE_ENGLISH_CASE,
+  normalizeCrusadeEnglishCase,
+} from "./crusadeEnglishCase";
+import {
   DEFAULT_VERSE_BLOCK_ORDER,
   loadPersisted,
   normalizePersisted,
@@ -41,6 +45,10 @@ function toPersistedState(
       partial.resolumeTypography ?? defaultResolumeTypography(),
     ),
     verseBlockOrder: partial.verseBlockOrder ?? DEFAULT_VERSE_BLOCK_ORDER,
+    crusadeEnglishCase:
+      partial.crusadeEnglishCase != null
+        ? normalizeCrusadeEnglishCase(partial.crusadeEnglishCase)
+        : DEFAULT_CRUSADE_ENGLISH_CASE,
     hindiSourceId: normalizeHindiSourceId(partial.hindiSourceId),
     englishSqliteVersionId: normalizeEnglishSqliteVersionId(
       partial.englishSqliteVersionId,
@@ -99,6 +107,8 @@ export async function addVerseToLivePreview(
       state.cardLayout,
       state.typography,
       state.verseBlockOrder,
+      "live",
+      state.crusadeEnglishCase,
     ),
     resolumeTypographySizes: computeAutoFitBodyFontOverrides(
       item,
@@ -106,6 +116,7 @@ export async function addVerseToLivePreview(
       state.resolumeTypography,
       state.verseBlockOrder,
       "resolume",
+      state.crusadeEnglishCase,
     ),
   };
 

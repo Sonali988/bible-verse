@@ -21,6 +21,7 @@ export function versionFileSuffix(
   const hi = labelAbbrev(hindiLabel);
   if (verseBlockOrder === "hi-only") return hi;
   if (verseBlockOrder === "en-only") return en;
+  if (verseBlockOrder === "crusade") return `${en}-${hi}-crusade`;
   return verseBlockOrder === "en-first" ? `${en}-${hi}` : `${hi}-${en}`;
 }
 

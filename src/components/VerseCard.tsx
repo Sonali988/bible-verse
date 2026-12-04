@@ -13,6 +13,7 @@ import {
   isSingleLanguageOrder,
   liveCardBlockSequence,
   liveCardRect,
+  liveVerseBlockOrder,
   type VerseBlockOrder,
 } from "../lib/verseBlockOrder";
 import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
@@ -89,7 +90,9 @@ export function VerseCard({
   const titleHiText = verseTitleHi(page, versionLabelHi);
   const titleEnText = verseTitleEn(page, versionLabelEn);
 
-  const preferWholeWords = isSingleLanguageOrder(verseBlockOrder);
+  const preferWholeWords = isSingleLanguageOrder(
+    liveVerseBlockOrder(verseBlockOrder),
+  );
   const wholeWordBodyStyle = preferWholeWords
     ? verseBodyPreferWholeWordsStyle(typography.textAlign)
     : null;
