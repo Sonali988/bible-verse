@@ -46,7 +46,8 @@ export function ResolumeCrusadeVerseCard({
   }, [backgroundDataUrl]);
 
   const hasRasterBg = Boolean(backgroundDataUrl?.trim());
-  const enTitle = verseTitleEn(page, versionLabelEn).toUpperCase();
+  const enTitle = verseTitleEn(page, versionLabelEn);
+  const enTextTransform = crusadeEnglishBodyTransform(crusadeEnglishCase);
   const hiTitle = verseTitleHi(page, versionLabelHi);
 
   const sizes = useMemo(
@@ -136,6 +137,7 @@ export function ResolumeCrusadeVerseCard({
               fontFamily: typography.fontFamilyEn,
               fontSize: titleFontEn,
               lineHeight: 1.15,
+              textTransform: enTextTransform,
             }}
           >
             {enTitle}
@@ -168,7 +170,7 @@ export function ResolumeCrusadeVerseCard({
               fontSize: sizes.bodyFontPxEn,
               lineHeight: CRUSADE_LINE_HEIGHT_EN,
               textAlign: "center",
-              textTransform: crusadeEnglishBodyTransform(crusadeEnglishCase),
+              textTransform: enTextTransform,
               wordBreak: "normal",
               overflowWrap: "normal",
               hyphens: "none",

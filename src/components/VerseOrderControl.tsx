@@ -14,8 +14,6 @@ export function VerseOrderControl({
   crusadeEnglishCase,
   onCrusadeEnglishCaseChange,
 }: Props) {
-  const isCrusade = value === "crusade";
-
   return (
     <div className="verse-order-control">
       <p className="design-toolbar__section-label">Verse order</p>
@@ -32,20 +30,18 @@ export function VerseOrderControl({
           <option value="crusade">Crusade (Resolume only)</option>
         </select>
       </label>
-      {isCrusade ? (
-        <label className="toolbar-field toolbar-field--wide">
-          <span>Crusade English verse</span>
-          <select
-            value={crusadeEnglishCase}
-            onChange={(e) =>
-              onCrusadeEnglishCaseChange(e.target.value as CrusadeEnglishCase)
-            }
-          >
-            <option value="all-caps">ALL CAPS</option>
-            <option value="sentence">Sentence case</option>
-          </select>
-        </label>
-      ) : null}
+      <label className="toolbar-field toolbar-field--wide">
+        <span>Resolume English (verse &amp; ref line)</span>
+        <select
+          value={crusadeEnglishCase}
+          onChange={(e) =>
+            onCrusadeEnglishCaseChange(e.target.value as CrusadeEnglishCase)
+          }
+        >
+          <option value="all-caps">ALL CAPS</option>
+          <option value="sentence">Sentence case</option>
+        </select>
+      </label>
     </div>
   );
 }

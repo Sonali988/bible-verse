@@ -12,7 +12,10 @@ import {
 } from "../bible/types";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { highlightSegments } from "../lib/highlightSegments";
-import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
+import {
+  crusadeEnglishBodyTransform,
+  type CrusadeEnglishCase,
+} from "../lib/crusadeEnglishCase";
 import {
   isCrusadeOrder,
   isSingleLanguageOrder,
@@ -105,8 +108,13 @@ export function ResolumeVerseCard({
   const enTitle = verseTitleEn(page, versionLabelEn);
   const preferWholeWords = isSingleLanguageOrder(verseBlockOrder);
   const visible = visibleVerseScript(verseBlockOrder);
-  const hiBodyRect = verseBodyRect(layout, "hi", verseBlockOrder);
-  const enBodyRect = verseBodyRect(layout, "en", verseBlockOrder);
+  const singleLangCompact = isSingleLanguageOrder(verseBlockOrder);
+  const bodyRectOptions = singleLangCompact
+    ? { resolumeSingleLanguageCompact: true as const }
+    : undefined;
+  const hiBodyRect = verseBodyRect(layout, "hi", verseBlockOrder, bodyRectOptions);
+  const enBodyRect = verseBodyRect(layout, "en", verseBlockOrder, bodyRectOptions);
+  const enBodyTransform = crusadeEnglishBodyTransform(crusadeEnglishCase);
   const titleParts =
     visible === "en"
       ? (
@@ -252,6 +260,8 @@ export function ResolumeVerseCard({
                   fontFamily: part.fontFamily,
                   fontSize: part.fontSize,
                   lineHeight: part.key === "hi" ? 1.35 : 1.2,
+                  textTransform:
+                    part.key === "en" ? enBodyTransform : undefined,
                 }}
               >
                 {part.text}
@@ -296,6 +306,7 @@ export function ResolumeVerseCard({
               fontSize: typography.bodyFontPxEn,
               lineHeight: typography.lineHeightEn,
               ...verseBodyAlignmentStyle(typography, "en", preferWholeWords),
+              textTransform: enBodyTransform,
               fontWeight: 500,
               color: typography.bodyColor,
             }}

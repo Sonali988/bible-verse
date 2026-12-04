@@ -113,9 +113,7 @@ export default function App({
   const onCrusadeEnglishCaseChange = useCallback(
     (englishCase: CrusadeEnglishCase) => {
       design.setCrusadeEnglishCase(englishCase);
-      if (design.verseBlockOrder === "crusade") {
-        refitQueueFonts("crusade", englishCase);
-      }
+      refitQueueFonts(design.verseBlockOrder, englishCase);
     },
     [design.setCrusadeEnglishCase, design.verseBlockOrder, refitQueueFonts],
   );

@@ -52,14 +52,24 @@ export function visibleVerseScript(
   return "both";
 }
 
+/** Resolume hi-only / en-only: shorter band so type stays LED-friendly (Live uses full span). */
+export const RESOLUME_SINGLE_LANGUAGE_BODY_HEIGHT_RATIO = 0.58;
+
 /** Live + Resolume: one language uses both verse body bands (bilingual layout). */
 export function expandedVerseBodyRect(
   layout: LayoutSpec,
   script: "hi" | "en",
+  compact = false,
 ): Rect {
   const top = layout.bodyHi.y;
   const bottom = layout.bodyEn.y + layout.bodyEn.height;
-  const height = Math.max(24, bottom - top);
+  const fullHeight = Math.max(24, bottom - top);
+  const height = compact
+    ? Math.max(
+        24,
+        Math.round(fullHeight * RESOLUME_SINGLE_LANGUAGE_BODY_HEIGHT_RATIO),
+      )
+    : fullHeight;
   const base = script === "hi" ? layout.bodyHi : layout.bodyEn;
   return {
     x: base.x,
@@ -69,20 +79,27 @@ export function expandedVerseBodyRect(
   };
 }
 
+export type VerseBodyRectOptions = {
+  /** Shorter Resolume box for hi-only / en-only (see {@link RESOLUME_SINGLE_LANGUAGE_BODY_HEIGHT_RATIO}). */
+  resolumeSingleLanguageCompact?: boolean;
+};
+
 /** Upper verse slot in layout (bodyHi rect); lower slot is bodyEn. */
 export function verseBodyRect(
   layout: LayoutSpec,
   script: "hi" | "en",
   order: VerseBlockOrder,
+  options?: VerseBodyRectOptions,
 ): Rect {
+  const compact = options?.resolumeSingleLanguageCompact === true;
   if (order === "hi-only") {
     return script === "hi"
-      ? expandedVerseBodyRect(layout, "hi")
+      ? expandedVerseBodyRect(layout, "hi", compact)
       : { x: 0, y: 0, width: 0, height: 0 };
   }
   if (order === "en-only") {
     return script === "en"
-      ? expandedVerseBodyRect(layout, "en")
+      ? expandedVerseBodyRect(layout, "en", compact)
       : { x: 0, y: 0, width: 0, height: 0 };
   }
 

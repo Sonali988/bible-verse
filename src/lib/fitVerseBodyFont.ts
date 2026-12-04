@@ -6,7 +6,10 @@ import {
   type VersePage,
 } from "../bible/types";
 import { computeCrusadeResolumeSizes } from "./crusadeResolumeLayout";
-import type { CrusadeEnglishCase } from "./crusadeEnglishCase";
+import {
+  crusadeEnglishBodyTransform,
+  type CrusadeEnglishCase,
+} from "./crusadeEnglishCase";
 import {
   liveVerseBlockOrder,
   verseBodyRect,
@@ -30,6 +33,7 @@ export type FitVerseBodyFontInput = {
   cardVariant?: VerseCardMeasureVariant;
   /** Single-language cards: fit with normal wrapping; break words only if unavoidable. */
   avoidWordBreak?: boolean;
+  resolumeEnglishCase?: CrusadeEnglishCase;
 };
 
 function verseBodyAlignmentStyle(
@@ -108,6 +112,13 @@ function applyVerseBodyMeasureStyles(
   const pad = verseBodyEdgePadding(fontSizePx, input.script);
   el.lang = input.script === "hi" ? "hi" : "en";
   el.textContent = input.text;
+  if (input.script === "en" && input.cardVariant === "resolume") {
+    el.style.textTransform = crusadeEnglishBodyTransform(
+      input.resolumeEnglishCase ?? "all-caps",
+    );
+  } else {
+    el.style.removeProperty("textTransform");
+  }
   el.style.width = `${Math.max(1, Math.round(input.boxWidth))}px`;
   el.style.height = `${Math.max(1, Math.round(input.boxHeight))}px`;
   el.style.fontFamily = input.fontFamily;
@@ -201,9 +212,14 @@ export function computeAutoFitBodyFontOverrides(
   }
 
   const fitOrder = liveVerseBlockOrder(verseBlockOrder);
+  const resolumeCompact =
+    cardVariant === "resolume" && (fitOrder === "hi-only" || fitOrder === "en-only");
+  const bodyRectOptions = resolumeCompact
+    ? { resolumeSingleLanguageCompact: true as const }
+    : undefined;
 
   if (fitOrder === "hi-only") {
-    const hiRect = verseBodyRect(layout, "hi", fitOrder);
+    const hiRect = verseBodyRect(layout, "hi", fitOrder, bodyRectOptions);
     return {
       bodyFontPxHi: fitVerseBodyFontPx({
         text: page.textHi,
@@ -219,7 +235,7 @@ export function computeAutoFitBodyFontOverrides(
     };
   }
   if (fitOrder === "en-only") {
-    const enRect = verseBodyRect(layout, "en", fitOrder);
+    const enRect = verseBodyRect(layout, "en", fitOrder, bodyRectOptions);
     return {
       bodyFontPxEn: fitVerseBodyFontPx({
         text: page.textEn,
@@ -231,12 +247,13 @@ export function computeAutoFitBodyFontOverrides(
         script: "en",
         cardVariant,
         avoidWordBreak: true,
+        resolumeEnglishCase: crusadeEnglishCase,
       }),
     };
   }
 
-  const hiRect = verseBodyRect(layout, "hi", fitOrder);
-  const enRect = verseBodyRect(layout, "en", fitOrder);
+  const hiRect = verseBodyRect(layout, "hi", fitOrder, bodyRectOptions);
+  const enRect = verseBodyRect(layout, "en", fitOrder, bodyRectOptions);
 
   return {
     bodyFontPxHi: fitVerseBodyFontPx({
@@ -258,6 +275,7 @@ export function computeAutoFitBodyFontOverrides(
       textAlign: typography.textAlign,
       script: "en",
       cardVariant,
+      resolumeEnglishCase: crusadeEnglishCase,
     }),
   };
 }
