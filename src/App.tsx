@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { refitPagesBodyFonts } from "./lib/fitVerseBodyFont";
+import type { VerseBlockOrder } from "./lib/verseBlockOrder";
 import type { AppBootstrapData } from "./AppBootstrap";
 import { AppHeader } from "./components/AppHeader";
 import { CardPreviewSection } from "./components/CardPreviewSection";
@@ -71,6 +73,32 @@ export default function App({
       resolumeTypography: design.resolumeTypography,
       verseBlockOrder: design.verseBlockOrder,
     },
+  );
+
+  const onVerseBlockOrderChange = useCallback(
+    (order: VerseBlockOrder) => {
+      design.setVerseBlockOrder(order);
+      void document.fonts.ready.then(() => {
+        queue.setPages((pages) =>
+          refitPagesBodyFonts(
+            pages,
+            design.cardLayout,
+            design.typography,
+            design.resolumeLayout,
+            design.resolumeTypography,
+            order,
+          ),
+        );
+      });
+    },
+    [
+      design.cardLayout,
+      design.resolumeLayout,
+      design.resolumeTypography,
+      design.setVerseBlockOrder,
+      design.typography,
+      queue.setPages,
+    ],
   );
 
   useEffect(() => {
@@ -319,7 +347,7 @@ export default function App({
               typography={design.typography}
               resolumeTypography={design.resolumeTypography}
               onVariantChange={setWorkflowVariant}
-              onVerseBlockOrderChange={design.setVerseBlockOrder}
+              onVerseBlockOrderChange={onVerseBlockOrderChange}
               onUpdateCardLayout={design.updateCardLayout}
               onUpdateTypography={design.updateTypography}
               onUpdateResolumeLayout={design.updateResolumeLayout}

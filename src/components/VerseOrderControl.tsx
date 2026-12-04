@@ -17,6 +17,8 @@ export function VerseOrderControl({ value, onChange }: Props) {
         >
           <option value="hi-first">Hindi above English</option>
           <option value="en-first">English above Hindi</option>
+          <option value="hi-only">Hindi only</option>
+          <option value="en-only">English only</option>
         </select>
       </label>
     </div>
