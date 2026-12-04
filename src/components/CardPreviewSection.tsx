@@ -11,6 +11,7 @@ import { CardPreviewTypographyControls } from "./CardPreviewTypographyControls";
 import { CollapsiblePanel } from "./CollapsiblePanel";
 import { formatReference } from "../lib/referenceParser";
 import type { PreviewScrollTarget } from "../lib/previewScroll";
+import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 
 type Props = {
@@ -26,6 +27,7 @@ type Props = {
   englishLabel: string;
   hindiLabel: string;
   verseBlockOrder: VerseBlockOrder;
+  crusadeEnglishCase: CrusadeEnglishCase;
   previewScale: number;
   previewScaledSize: { w: number; h: number };
   previewScaleResolume: number;
@@ -50,6 +52,7 @@ export function CardPreviewSection({
   englishLabel,
   hindiLabel,
   verseBlockOrder,
+  crusadeEnglishCase,
   previewScale,
   previewScaledSize,
   previewScaleResolume,
@@ -209,6 +212,7 @@ export function CardPreviewSection({
                         versionLabelEn={p.versionLabelEn ?? englishLabel}
                         versionLabelHi={p.versionLabelHi ?? hindiLabel}
                         verseBlockOrder={verseBlockOrder}
+                        crusadeEnglishCase={crusadeEnglishCase}
                       />
                     </div>
                   </div>

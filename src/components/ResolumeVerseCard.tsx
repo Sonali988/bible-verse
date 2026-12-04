@@ -12,7 +12,19 @@ import {
 } from "../bible/types";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { highlightSegments } from "../lib/highlightSegments";
-import { verseBodyRect, type VerseBlockOrder } from "../lib/verseBlockOrder";
+import {
+  crusadeEnglishBodyTransform,
+  type CrusadeEnglishCase,
+} from "../lib/crusadeEnglishCase";
+import {
+  isCrusadeOrder,
+  isSingleLanguageOrder,
+  visibleVerseScript,
+  verseBodyRect,
+  type VerseBlockOrder,
+} from "../lib/verseBlockOrder";
+import { ResolumeCrusadeVerseCard } from "./ResolumeCrusadeVerseCard";
+import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
 import {
   absoluteTextBox,
   resolumeTitleEdgePadding,
@@ -27,6 +39,7 @@ export type ResolumeVerseCardProps = {
   versionLabelEn: string;
   versionLabelHi: string;
   verseBlockOrder?: VerseBlockOrder;
+  crusadeEnglishCase?: CrusadeEnglishCase;
 };
 
 function titleFlexJustify(
@@ -40,7 +53,14 @@ function titleFlexJustify(
 function verseBodyAlignmentStyle(
   typography: TypographySpec,
   script: "hi" | "en",
-): Pick<CSSProperties, "textAlign" | "textAlignLast" | "hyphens"> {
+  preferWholeWords: boolean,
+): Pick<CSSProperties, "textAlign" | "textAlignLast" | "hyphens" | "wordBreak" | "overflowWrap"> {
+  if (preferWholeWords) {
+    const base = verseBodyPreferWholeWordsStyle(typography.textAlign);
+    return typography.textAlign === "justify"
+      ? { ...base, textAlignLast: "left" }
+      : base;
+  }
   const ta = typography.textAlign;
   if (ta === "justify") {
     return {
@@ -60,6 +80,7 @@ export function ResolumeVerseCard({
   versionLabelEn,
   versionLabelHi,
   verseBlockOrder = "hi-first",
+  crusadeEnglishCase = "all-caps",
 }: ResolumeVerseCardProps) {
   const [bgLoadFailed, setBgLoadFailed] = useState(false);
 
@@ -67,14 +88,35 @@ export function ResolumeVerseCard({
     setBgLoadFailed(false);
   }, [backgroundDataUrl]);
 
+  if (isCrusadeOrder(verseBlockOrder)) {
+    return (
+      <ResolumeCrusadeVerseCard
+        layout={layout}
+        typography={typography}
+        page={page}
+        backgroundDataUrl={backgroundDataUrl}
+        versionLabelEn={versionLabelEn}
+        versionLabelHi={versionLabelHi}
+        crusadeEnglishCase={crusadeEnglishCase}
+      />
+    );
+  }
+
   const hasRasterBg = Boolean(backgroundDataUrl?.trim());
   const combinedTitle = layout.titleHi;
   const hiTitle = verseTitleHi(page, versionLabelHi);
   const enTitle = verseTitleEn(page, versionLabelEn);
-  const hiBodyRect = verseBodyRect(layout, "hi", verseBlockOrder);
-  const enBodyRect = verseBodyRect(layout, "en", verseBlockOrder);
+  const preferWholeWords = isSingleLanguageOrder(verseBlockOrder);
+  const visible = visibleVerseScript(verseBlockOrder);
+  const singleLangCompact = isSingleLanguageOrder(verseBlockOrder);
+  const bodyRectOptions = singleLangCompact
+    ? { resolumeSingleLanguageCompact: true as const }
+    : undefined;
+  const hiBodyRect = verseBodyRect(layout, "hi", verseBlockOrder, bodyRectOptions);
+  const enBodyRect = verseBodyRect(layout, "en", verseBlockOrder, bodyRectOptions);
+  const enBodyTransform = crusadeEnglishBodyTransform(crusadeEnglishCase);
   const titleParts =
-    verseBlockOrder === "en-first"
+    visible === "en"
       ? (
           [
             {
@@ -83,30 +125,52 @@ export function ResolumeVerseCard({
               fontFamily: typography.fontFamilyEn,
               fontSize: typography.titleFontPxEn,
             },
-            {
-              key: "hi",
-              text: hiTitle,
-              fontFamily: typography.fontFamilyHi,
-              fontSize: typography.titleFontPxHi,
-            },
           ] as const
         )
-      : (
-          [
-            {
-              key: "hi",
-              text: hiTitle,
-              fontFamily: typography.fontFamilyHi,
-              fontSize: typography.titleFontPxHi,
-            },
-            {
-              key: "en",
-              text: enTitle,
-              fontFamily: typography.fontFamilyEn,
-              fontSize: typography.titleFontPxEn,
-            },
-          ] as const
-        );
+      : visible === "hi"
+        ? (
+            [
+              {
+                key: "hi",
+                text: hiTitle,
+                fontFamily: typography.fontFamilyHi,
+                fontSize: typography.titleFontPxHi,
+              },
+            ] as const
+          )
+        : verseBlockOrder === "en-first"
+          ? (
+              [
+                {
+                  key: "en",
+                  text: enTitle,
+                  fontFamily: typography.fontFamilyEn,
+                  fontSize: typography.titleFontPxEn,
+                },
+                {
+                  key: "hi",
+                  text: hiTitle,
+                  fontFamily: typography.fontFamilyHi,
+                  fontSize: typography.titleFontPxHi,
+                },
+              ] as const
+            )
+          : (
+              [
+                {
+                  key: "hi",
+                  text: hiTitle,
+                  fontFamily: typography.fontFamilyHi,
+                  fontSize: typography.titleFontPxHi,
+                },
+                {
+                  key: "en",
+                  text: enTitle,
+                  fontFamily: typography.fontFamilyEn,
+                  fontSize: typography.titleFontPxEn,
+                },
+              ] as const
+            );
 
   return (
     <div
@@ -196,6 +260,8 @@ export function ResolumeVerseCard({
                   fontFamily: part.fontFamily,
                   fontSize: part.fontSize,
                   lineHeight: part.key === "hi" ? 1.35 : 1.2,
+                  textTransform:
+                    part.key === "en" ? enBodyTransform : undefined,
                 }}
               >
                 {part.text}
@@ -204,49 +270,54 @@ export function ResolumeVerseCard({
           ))}
         </div>
 
-        <div
-          lang="hi"
-          className="verse-body-box"
-          style={{
-            ...absoluteTextBox(hiBodyRect),
-            ...verseBodyEdgePadding(typography.bodyFontPxHi, "hi"),
-            fontFamily: typography.fontFamilyHi,
-            fontSize: typography.bodyFontPxHi,
-            lineHeight: typography.lineHeightHi,
-            ...verseBodyAlignmentStyle(typography, "hi"),
-            fontWeight: 500,
-            color: typography.bodyColor,
-          }}
-        >
-          {highlightSegments(
-            page.textHi,
-            page.highlightsHi,
-            typography.highlightColor,
-          )}
-        </div>
+        {visible !== "en" && hiBodyRect.height > 0 ? (
+          <div
+            lang="hi"
+            className="verse-body-box"
+            style={{
+              ...absoluteTextBox(hiBodyRect),
+              ...verseBodyEdgePadding(typography.bodyFontPxHi, "hi"),
+              fontFamily: typography.fontFamilyHi,
+              fontSize: typography.bodyFontPxHi,
+              lineHeight: typography.lineHeightHi,
+              ...verseBodyAlignmentStyle(typography, "hi", preferWholeWords),
+              fontWeight: 500,
+              color: typography.bodyColor,
+            }}
+          >
+            {highlightSegments(
+              page.textHi,
+              page.highlightsHi,
+              typography.highlightColor,
+            )}
+          </div>
+        ) : null}
 
-        <div
-          lang="en"
-          className="verse-body-box"
-          style={{
-            ...absoluteTextBox(enBodyRect),
-            ...verseBodyEdgePadding(typography.bodyFontPxEn, "en"),
-            overflow: "clip",
-            overflowClipMargin: "0.28em",
-            fontFamily: typography.fontFamilyEn,
-            fontSize: typography.bodyFontPxEn,
-            lineHeight: typography.lineHeightEn,
-            ...verseBodyAlignmentStyle(typography, "en"),
-            fontWeight: 500,
-            color: typography.bodyColor,
-          }}
-        >
-          {highlightSegments(
-            page.textEn,
-            page.highlightsEn,
-            typography.highlightColor,
-          )}
-        </div>
+        {visible !== "hi" && enBodyRect.height > 0 ? (
+          <div
+            lang="en"
+            className="verse-body-box"
+            style={{
+              ...absoluteTextBox(enBodyRect),
+              ...verseBodyEdgePadding(typography.bodyFontPxEn, "en"),
+              overflow: "clip",
+              overflowClipMargin: "0.28em",
+              fontFamily: typography.fontFamilyEn,
+              fontSize: typography.bodyFontPxEn,
+              lineHeight: typography.lineHeightEn,
+              ...verseBodyAlignmentStyle(typography, "en", preferWholeWords),
+              textTransform: enBodyTransform,
+              fontWeight: 500,
+              color: typography.bodyColor,
+            }}
+          >
+            {highlightSegments(
+              page.textEn,
+              page.highlightsEn,
+              typography.highlightColor,
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
   );

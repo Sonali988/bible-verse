@@ -2,18 +2,21 @@ import type { LayoutSpec, TypographySpec } from "../bible/types";
 import { DesignToolbar } from "./DesignToolbar";
 import { VerseOrderControl } from "./VerseOrderControl";
 import type { ExportVariant } from "../export/exportVariant";
+import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 
 type Props = {
   editRailId: string;
   workflowVariant: ExportVariant;
   verseBlockOrder: VerseBlockOrder;
+  crusadeEnglishCase: CrusadeEnglishCase;
   cardLayout: LayoutSpec;
   resolumeLayout: LayoutSpec;
   typography: TypographySpec;
   resolumeTypography: TypographySpec;
   onVariantChange: (variant: ExportVariant) => void;
   onVerseBlockOrderChange: (order: VerseBlockOrder) => void;
+  onCrusadeEnglishCaseChange: (value: CrusadeEnglishCase) => void;
   onUpdateCardLayout: (fn: (prev: LayoutSpec) => LayoutSpec) => void;
   onUpdateTypography: (fn: (prev: TypographySpec) => TypographySpec) => void;
   onUpdateResolumeLayout: (fn: (prev: LayoutSpec) => LayoutSpec) => void;
@@ -27,12 +30,14 @@ export function EditCardRail({
   editRailId,
   workflowVariant,
   verseBlockOrder,
+  crusadeEnglishCase,
   cardLayout,
   resolumeLayout,
   typography,
   resolumeTypography,
   onVariantChange,
   onVerseBlockOrderChange,
+  onCrusadeEnglishCaseChange,
   onUpdateCardLayout,
   onUpdateTypography,
   onUpdateResolumeLayout,
@@ -55,7 +60,12 @@ export function EditCardRail({
         </button>
       </div>
       <section className="panel app-edit-rail__panel app-edit-rail__panel--order">
-        <VerseOrderControl value={verseBlockOrder} onChange={onVerseBlockOrderChange} />
+        <VerseOrderControl
+          value={verseBlockOrder}
+          onChange={onVerseBlockOrderChange}
+          crusadeEnglishCase={crusadeEnglishCase}
+          onCrusadeEnglishCaseChange={onCrusadeEnglishCaseChange}
+        />
       </section>
       <div className="variant-tabs" role="tablist" aria-label="Edit card variant">
         <button

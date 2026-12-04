@@ -13,6 +13,10 @@ import {
   saveSharedState,
 } from "./remoteStorage";
 import {
+  DEFAULT_CRUSADE_ENGLISH_CASE,
+  normalizeCrusadeEnglishCase,
+} from "./crusadeEnglishCase";
+import {
   DEFAULT_VERSE_BLOCK_ORDER,
   loadPersisted,
   normalizePersisted,
@@ -79,6 +83,10 @@ function buildPersistedForRemote(
       partial.resolumeTypography ?? defaultResolumeTypography(),
     ),
     verseBlockOrder: partial.verseBlockOrder ?? DEFAULT_VERSE_BLOCK_ORDER,
+    crusadeEnglishCase:
+      partial.crusadeEnglishCase != null
+        ? normalizeCrusadeEnglishCase(partial.crusadeEnglishCase)
+        : DEFAULT_CRUSADE_ENGLISH_CASE,
     hindiSourceId: normalizeHindiSourceId(partial.hindiSourceId),
     englishSqliteVersionId: normalizeEnglishSqliteVersionId(
       partial.englishSqliteVersionId,

@@ -10,10 +10,13 @@ import {
   type VersePage,
 } from "../bible/types";
 import {
+  isSingleLanguageOrder,
   liveCardBlockSequence,
   liveCardRect,
+  liveVerseBlockOrder,
   type VerseBlockOrder,
 } from "../lib/verseBlockOrder";
+import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { highlightSegments } from "../lib/highlightSegments";
 import { verseBodyEdgePadding, liveHindiTitleEdgePadding } from "../lib/verseBoxStyle";
@@ -86,6 +89,13 @@ export function VerseCard({
 
   const titleHiText = verseTitleHi(page, versionLabelHi);
   const titleEnText = verseTitleEn(page, versionLabelEn);
+
+  const preferWholeWords = isSingleLanguageOrder(
+    liveVerseBlockOrder(verseBlockOrder),
+  );
+  const wholeWordBodyStyle = preferWholeWords
+    ? verseBodyPreferWholeWordsStyle(typography.textAlign)
+    : null;
 
   const blockSequence = liveCardBlockSequence(verseBlockOrder);
   const blockRects = blockSequence.map((kind) =>
@@ -211,7 +221,8 @@ export function VerseCard({
                     fontFamily: typography.fontFamilyHi,
                     fontSize: typography.bodyFontPxHi,
                     lineHeight: typography.lineHeightHi,
-                    ...verseBodyAlignmentStyle(typography, "hi"),
+                    ...(wholeWordBodyStyle ??
+                      verseBodyAlignmentStyle(typography, "hi")),
                     fontWeight: 500,
                     color: typography.bodyColor,
                   }}
@@ -262,7 +273,8 @@ export function VerseCard({
                   fontFamily: typography.fontFamilyEn,
                   fontSize: typography.bodyFontPxEn,
                   lineHeight: typography.lineHeightEn,
-                  ...verseBodyAlignmentStyle(typography, "en"),
+                  ...(wholeWordBodyStyle ??
+                    verseBodyAlignmentStyle(typography, "en")),
                   fontWeight: 500,
                   color: typography.bodyColor,
                 }}

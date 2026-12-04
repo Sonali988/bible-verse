@@ -12,6 +12,7 @@ import { exportProgressStore } from "../export/exportProgressStore";
 import type { ExportVariant } from "../export/exportVariant";
 import { datedZipFileName, uniqueExportPngFileNames } from "../lib/exportFileNames";
 import { formatReference } from "../lib/referenceParser";
+import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 import type { LayoutSpec, TypographySpec } from "../bible/types";
 
@@ -26,6 +27,7 @@ type ExportHostProps = {
   englishLabel: string;
   hindiLabel: string;
   verseBlockOrder: VerseBlockOrder;
+  crusadeEnglishCase: CrusadeEnglishCase;
 };
 
 export function useCardExport(hostProps: ExportHostProps) {
@@ -72,6 +74,7 @@ export function useCardExport(hostProps: ExportHostProps) {
       englishLabel: hostProps.englishLabel,
       labelHi: hostProps.hindiLabel,
       verseBlockOrder: hostProps.verseBlockOrder,
+      crusadeEnglishCase: hostProps.crusadeEnglishCase,
     });
   }, [hostProps]);
 
