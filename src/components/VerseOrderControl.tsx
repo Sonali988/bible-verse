@@ -16,7 +16,7 @@ export function VerseOrderControl({
 }: Props) {
   return (
     <div className="verse-order-control">
-      <p className="design-toolbar__section-label">Verse order</p>
+      <p className="design-toolbar__section-label">Verse Mode</p>
       <label className="toolbar-field toolbar-field--wide">
         <span>Layout (Live unchanged in Crusade mode)</span>
         <select
