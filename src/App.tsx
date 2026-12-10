@@ -31,6 +31,7 @@ import {
 } from "./lib/storage";
 
 const SIDEBAR_ID = "app-sidebar-panel";
+const BIBLE_SOURCES_ID = "bible-sources";
 const EDIT_RAIL_ID = "app-edit-rail-panel";
 
 export default function App({
@@ -50,6 +51,7 @@ export default function App({
     () => persisted.liveOutputPageId ?? loadLiveOutputPageId(),
   );
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [bibleSourcesRequest, setBibleSourcesRequest] = useState(0);
   const [editRailOpen, setEditRailOpen] = useState(false);
   const [workflowVariant, setWorkflowVariant] = useState<ExportVariant>("live");
 
@@ -202,6 +204,26 @@ export default function App({
     );
   };
 
+  const openBibleSources = () => {
+    setSidebarOpen(true);
+    setBibleSourcesRequest((n) => n + 1);
+  };
+
+  useEffect(() => {
+    if (!sidebarOpen || bibleSourcesRequest === 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(BIBLE_SOURCES_ID);
+      const scroller = target?.closest(".app-sidebar__scroll");
+      if (!target || !(scroller instanceof HTMLElement)) return;
+      const top =
+        target.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop;
+      scroller.scrollTo({ top, behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [sidebarOpen, bibleSourcesRequest]);
+
   const onClearBackgroundSlot = (slotIndex: number) => {
     setBackgrounds((prev) => {
       const images = [...prev.images];
@@ -280,6 +302,7 @@ export default function App({
                 providerEn={bible.providerEn}
                 providerHi={bible.providerHi}
                 onPreview={queue.onPreview}
+                onOpenBibleSources={openBibleSources}
               />
 
               {queue.draft && queue.draft.length > 0 && (

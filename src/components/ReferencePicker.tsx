@@ -13,12 +13,14 @@ type Props = {
   providerEn: BibleProvider;
   providerHi: BibleProvider;
   onPreview: (items: VerseDraftItem[]) => void;
+  onOpenBibleSources: () => void;
 };
 
 export function ReferencePicker({
   providerEn,
   providerHi,
   onPreview,
+  onOpenBibleSources,
 }: Props) {
   const [books, setBooks] = useState<{ id: string; name: string }[]>([]);
   const [bookId, setBookId] = useState("");
@@ -267,9 +269,16 @@ export function ReferencePicker({
               ))}
             </select>
           </label>
-          <p className="reference-picker__versions chip">
-            Currently selected {providerEn.versionLabel} + {providerHi.versionLabel}
-          </p>
+          <button
+            type="button"
+            className="reference-picker__versions"
+            onClick={onOpenBibleSources}
+          >
+            <span>Currently selected</span>
+            <strong>
+              {providerEn.versionLabel} + {providerHi.versionLabel}
+            </strong>
+          </button>
         </div>
       </div>
 

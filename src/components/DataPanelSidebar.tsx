@@ -202,7 +202,7 @@ export function DataPanelSidebar({
             {bgSaveWarning && <p className="warn">{bgSaveWarning}</p>}
           </section>
 
-          <section className="panel panel--sidebar">
+          <section id="bible-sources" className="panel panel--sidebar">
             <h2>Bible sources</h2>
             {bundledStatus === "loading" && (
               <p className="muted">Loading bundled databases…</p>
