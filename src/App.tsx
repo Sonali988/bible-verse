@@ -228,8 +228,6 @@ export default function App({
         onReloadShared={onReloadShared}
         editRailOpen={editRailOpen}
         editRailId={EDIT_RAIL_ID}
-        providerEnLabel={bible.providerEn.versionLabel}
-        providerHiLabel={bible.providerHi.versionLabel}
         onToggleSidebar={() => setSidebarOpen((open) => !open)}
         onToggleEditRail={() => setEditRailOpen((open) => !open)}
       />

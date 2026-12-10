@@ -14,8 +14,6 @@ type Props = {
   onReloadShared?: () => Promise<void>;
   editRailOpen: boolean;
   editRailId: string;
-  providerEnLabel: string;
-  providerHiLabel: string;
   onToggleSidebar: () => void;
   onToggleEditRail: () => void;
 };
@@ -30,8 +28,6 @@ export function AppHeader({
   onReloadShared,
   editRailOpen,
   editRailId,
-  providerEnLabel,
-  providerHiLabel,
   onToggleSidebar,
   onToggleEditRail,
 }: Props) {
@@ -116,9 +112,6 @@ export function AppHeader({
             >
               Start ATEM output
             </button>
-            <span className="chip">
-              Currently selected {providerEnLabel} + {providerHiLabel}
-            </span>
           </div>
         </div>
         <div className="app-header__logo-wrap">
