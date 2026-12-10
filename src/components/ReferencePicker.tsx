@@ -250,22 +250,27 @@ export function ReferencePicker({
             }}
           />
         </label>
-        <label className="reference-picker__field reference-picker__field--verse-end">
-          <span>Verse end</span>
-          <select
-            className="reference-picker__select reference-picker__verse-end-input"
-            value={verseEnd}
-            disabled={!ready || !bookId}
-            aria-label={`Verse end, ${verse} through ${maxVerse}`}
-            onChange={(e) => setVerseEnd(Number(e.target.value))}
-          >
-            {verseEndOptions.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="reference-picker__verse-end-group">
+          <label className="reference-picker__field reference-picker__field--verse-end">
+            <span>Verse end</span>
+            <select
+              className="reference-picker__select reference-picker__verse-end-input"
+              value={verseEnd}
+              disabled={!ready || !bookId}
+              aria-label={`Verse end, ${verse} through ${maxVerse}`}
+              onChange={(e) => setVerseEnd(Number(e.target.value))}
+            >
+              {verseEndOptions.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="reference-picker__versions chip">
+            Currently selected {providerEn.versionLabel} + {providerHi.versionLabel}
+          </p>
+        </div>
       </div>
 
       {chapterOpen && (

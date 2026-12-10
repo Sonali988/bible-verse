@@ -1503,7 +1503,7 @@ h2 {
 
 .reference-picker__controls {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.45rem;
   margin-bottom: 0.65rem;
@@ -1537,6 +1537,20 @@ h2 {
 
 .reference-picker__verse-end-input {
   text-align: center;
+}
+
+.reference-picker__verse-end-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.reference-picker__versions {
+  margin: 0;
+  white-space: nowrap;
+  padding: 0.3rem 0.55rem;
+  min-height: 1.85rem;
 }
 
 .reference-picker__select {
@@ -1678,6 +1692,9 @@ h2 {
 
 .reference-picker__ref-chip {
   flex-shrink: 0;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 12px rgba(255, 255, 255, 0.2);
 }
 
 .reference-picker__fetch {
