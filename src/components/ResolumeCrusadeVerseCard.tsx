@@ -10,6 +10,12 @@ import {
   type CrusadeEnglishCase,
 } from "../lib/crusadeEnglishCase";
 import {
+  crusadeHindiAbove,
+  crusadeShowsEnglish,
+  crusadeShowsHindi,
+  type CrusadeLanguages,
+} from "../lib/crusadeLanguages";
+import {
   crusadeBodyPaddingStyle,
   crusadeResolumeRects,
   crusadeSizesFromTypography,
@@ -28,6 +34,7 @@ export type ResolumeCrusadeVerseCardProps = {
   versionLabelEn: string;
   versionLabelHi: string;
   crusadeEnglishCase: CrusadeEnglishCase;
+  crusadeLanguages?: CrusadeLanguages;
 };
 
 export function ResolumeCrusadeVerseCard({
@@ -38,6 +45,7 @@ export function ResolumeCrusadeVerseCard({
   versionLabelEn,
   versionLabelHi,
   crusadeEnglishCase,
+  crusadeLanguages = "en-first",
 }: ResolumeCrusadeVerseCardProps) {
   const [bgLoadFailed, setBgLoadFailed] = useState(false);
 
@@ -46,19 +54,28 @@ export function ResolumeCrusadeVerseCard({
   }, [backgroundDataUrl]);
 
   const hasRasterBg = Boolean(backgroundDataUrl?.trim());
+  const showEn = crusadeShowsEnglish(crusadeLanguages);
+  const showHi = crusadeShowsHindi(crusadeLanguages);
+  const hindiAbove = crusadeHindiAbove(crusadeLanguages);
   const enTitle = verseTitleEn(page, versionLabelEn);
   const enTextTransform = crusadeEnglishBodyTransform(crusadeEnglishCase);
   const hiTitle = verseTitleHi(page, versionLabelHi);
 
   const sizes = useMemo(
     () =>
-      crusadeSizesFromTypography(page, layout, typography, crusadeEnglishCase),
-    [page, layout, typography, crusadeEnglishCase],
+      crusadeSizesFromTypography(
+        page,
+        layout,
+        typography,
+        crusadeEnglishCase,
+        crusadeLanguages,
+      ),
+    [page, layout, typography, crusadeEnglishCase, crusadeLanguages],
   );
 
   const rects = useMemo(
-    () => crusadeResolumeRects(layout, sizes),
-    [layout, sizes],
+    () => crusadeResolumeRects(layout, sizes, crusadeLanguages),
+    [layout, sizes, crusadeLanguages],
   );
 
   const titleFontEn = typography.titleFontPxEn;
@@ -132,85 +149,120 @@ export function ResolumeCrusadeVerseCard({
             overflow: "hidden",
           }}
         >
-          <span
-            style={{
-              fontFamily: typography.fontFamilyEn,
-              fontSize: titleFontEn,
-              lineHeight: 1.15,
-              textTransform: enTextTransform,
-            }}
-          >
-            {enTitle}
-          </span>
-          <span
-            className="resolume-title-separator"
-            aria-hidden
-            style={{ fontSize: titleFontEn }}
-          />
-          <span
-            lang="hi"
-            style={{
-              fontFamily: typography.fontFamilyHi,
-              fontSize: titleFontHi,
-              lineHeight: 1.25,
-            }}
-          >
-            {hiTitle}
-          </span>
+          {hindiAbove && showHi ? (
+            <span
+              lang="hi"
+              style={{
+                fontFamily: typography.fontFamilyHi,
+                fontSize: titleFontHi,
+                lineHeight: 1.25,
+              }}
+            >
+              {hiTitle}
+            </span>
+          ) : null}
+          {showEn && showHi ? (
+            <span
+              className="resolume-title-separator"
+              aria-hidden
+              style={{ fontSize: hindiAbove ? titleFontHi : titleFontEn }}
+            />
+          ) : null}
+          {showEn ? (
+            <span
+              style={{
+                fontFamily: typography.fontFamilyEn,
+                fontSize: titleFontEn,
+                lineHeight: 1.15,
+                textTransform: enTextTransform,
+              }}
+            >
+              {enTitle}
+            </span>
+          ) : null}
+          {!hindiAbove && showHi ? (
+            <span
+              lang="hi"
+              style={{
+                fontFamily: typography.fontFamilyHi,
+                fontSize: titleFontHi,
+                lineHeight: 1.25,
+              }}
+            >
+              {hiTitle}
+            </span>
+          ) : null}
         </div>
 
-        {sizes.enBodyHeight > 0 ? (
-          <div
-            lang="en"
-            className="verse-body-box crusade-verse-body crusade-verse-body--en"
-            style={{
-              ...absoluteTextBox(rects.bodyEn),
-              ...crusadeBodyPaddingStyle(sizes.bodyFontPxEn, "en"),
-              fontFamily: typography.fontFamilyEn,
-              fontSize: sizes.bodyFontPxEn,
-              lineHeight: CRUSADE_LINE_HEIGHT_EN,
-              textAlign: "center",
-              textTransform: enTextTransform,
-              wordBreak: "normal",
-              overflowWrap: "normal",
-              hyphens: "none",
-              fontWeight: 500,
-              color: typography.bodyColor,
-            }}
-          >
-            {highlightSegments(
-              page.textEn,
-              page.highlightsEn,
-              typography.highlightColor,
-            )}
-          </div>
-        ) : null}
-
-        {sizes.hiBodyHeight > 0 ? (
-          <div
-            lang="hi"
-            className="verse-body-box crusade-verse-body crusade-verse-body--hi"
-            style={{
-              ...absoluteTextBox(rects.bodyHi),
-              ...crusadeBodyPaddingStyle(sizes.bodyFontPxHi, "hi"),
-              fontFamily: typography.fontFamilyHi,
-              fontSize: sizes.bodyFontPxHi,
-              lineHeight: CRUSADE_LINE_HEIGHT_HI,
-              textAlign: "center",
-              wordBreak: "normal",
-              overflowWrap: "normal",
-              hyphens: "none",
-              fontWeight: 500,
-              color: typography.bodyColor,
-            }}
-          >
-            {highlightSegments(
-              page.textHi,
-              page.highlightsHi,
-              typography.highlightColor,
-            )}
-          </div>
-        ) : null}
+        {(hindiAbove
+          ? [
+              sizes.hiBodyHeight > 0 ? "hi" : null,
+              sizes.enBodyHeight > 0 ? "en" : null,
+            ]
+          : [
+              sizes.enBodyHeight > 0 ? "en" : null,
+              sizes.hiBodyHeight > 0 ? "hi" : null,
+            ]
+        ).map((script) => {
+          if (script === "en") {
+            return (
+              <div
+                key="en"
+                lang="en"
+                className="verse-body-box crusade-verse-body crusade-verse-body--en"
+                style={{
+                  ...absoluteTextBox(rects.bodyEn),
+                  ...crusadeBodyPaddingStyle(sizes.bodyFontPxEn, "en"),
+                  fontFamily: typography.fontFamilyEn,
+                  fontSize: sizes.bodyFontPxEn,
+                  lineHeight: CRUSADE_LINE_HEIGHT_EN,
+                  textAlign: "center",
+                  textTransform: enTextTransform,
+                  wordBreak: "normal",
+                  overflowWrap: "normal",
+                  hyphens: "none",
+                  fontWeight: 500,
+                  color: typography.bodyColor,
+                }}
+              >
+                {highlightSegments(
+                  page.textEn,
+                  page.highlightsEn,
+                  typography.highlightColor,
+                )}
+              </div>
+            );
+          }
+          if (script === "hi") {
+            return (
+              <div
+                key="hi"
+                lang="hi"
+                className="verse-body-box crusade-verse-body crusade-verse-body--hi"
+                style={{
+                  ...absoluteTextBox(rects.bodyHi),
+                  ...crusadeBodyPaddingStyle(sizes.bodyFontPxHi, "hi"),
+                  fontFamily: typography.fontFamilyHi,
+                  fontSize: sizes.bodyFontPxHi,
+                  lineHeight: CRUSADE_LINE_HEIGHT_HI,
+                  textAlign: "center",
+                  wordBreak: "normal",
+                  overflowWrap: "normal",
+                  hyphens: "none",
+                  fontWeight: 500,
+                  color: typography.bodyColor,
+                }}
+              >
+                {highlightSegments(
+                  page.textHi,
+                  page.highlightsHi,
+                  typography.highlightColor,
+                )}
+              </div>
+            );
+          }
+          return null;
+        })}
       </div>
     </div>
   );

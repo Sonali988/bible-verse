@@ -3,6 +3,12 @@ import type { BibleProvider } from "../bible/provider";
 import type { LayoutSpec, TypographySpec, VerseDraftItem, VersePage } from "../bible/types";
 import { computeAutoFitBodyFontOverrides } from "../lib/fitVerseBodyFont";
 import { newId } from "../lib/id";
+import { packDeclarationSentences } from "../lib/declarationLayout";
+import {
+  DECLARATION_BOOK_ID,
+  type DeclarationTopic,
+  type PageDeclaration,
+} from "../lib/declarations";
 import {
   copyVersePageToQueue,
   createSavedSection,
@@ -14,6 +20,7 @@ import {
   type PreviewScrollTarget,
 } from "../lib/previewScroll";
 import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 
 type DesignContext = {
@@ -23,6 +30,7 @@ type DesignContext = {
   resolumeTypography: TypographySpec;
   verseBlockOrder: VerseBlockOrder;
   crusadeEnglishCase: CrusadeEnglishCase;
+  crusadeLanguages: CrusadeLanguages;
 };
 
 export function usePageQueue(
@@ -79,6 +87,7 @@ export function usePageQueue(
           design.verseBlockOrder,
           "live",
           design.crusadeEnglishCase,
+          design.crusadeLanguages,
         ),
         resolumeTypographySizes: computeAutoFitBodyFontOverrides(
           item,
@@ -87,6 +96,7 @@ export function usePageQueue(
           design.verseBlockOrder,
           "resolume",
           design.crusadeEnglishCase,
+          design.crusadeLanguages,
         ),
       }));
       setPages((p) => [...p, ...newPages]);
@@ -94,6 +104,79 @@ export function usePageQueue(
       setDraft(null);
     },
     [providerEn.versionLabel, providerHi.versionLabel, design, selectPage],
+  );
+
+  const addDeclarationCards = useCallback(
+    async (topic: DeclarationTopic) => {
+      await document.fonts.ready;
+      const groups = packDeclarationSentences({
+        sentences: topic.sentences,
+        perCard: topic.perCard,
+        layout: design.resolumeLayout,
+        typography: design.resolumeTypography,
+        order: design.verseBlockOrder,
+        englishCase: design.crusadeEnglishCase,
+        crusadeLanguages: design.crusadeLanguages,
+      });
+      const blocks: PageDeclaration[] = groups.map((sentences) => ({
+        topic: topic.name,
+        sentences,
+      }));
+      if (topic.closingEn.trim() || topic.closingHi.trim()) {
+        blocks.push({
+          topic: topic.name,
+          sentences: [{ en: topic.closingEn.trim(), hi: topic.closingHi.trim() }],
+          closing: true,
+        });
+      }
+      if (blocks.length === 0) return 0;
+
+      let next =
+        pages.reduce(
+          (max, p) =>
+            p.ref.bookId === DECLARATION_BOOK_ID ? Math.max(max, p.ref.verse) : max,
+          0,
+        ) + 1;
+
+      const newPages: VersePage[] = blocks.map((declaration) => {
+        const base: VersePage = {
+          id: newId(),
+          ref: { bookId: DECLARATION_BOOK_ID, chapter: 1, verse: next++ },
+          textEn: declaration.sentences.map((s) => s.en).join("\n\n"),
+          textHi: declaration.sentences.map((s) => s.hi).join("\n\n"),
+          versionLabelEn: "",
+          versionLabelHi: "",
+          highlightsEn: [],
+          highlightsHi: [],
+          declaration,
+        };
+        return {
+          ...base,
+          typographySizes: computeAutoFitBodyFontOverrides(
+            base,
+            design.cardLayout,
+            design.typography,
+            design.verseBlockOrder,
+            "live",
+            design.crusadeEnglishCase,
+            design.crusadeLanguages,
+          ),
+          resolumeTypographySizes: computeAutoFitBodyFontOverrides(
+            base,
+            design.resolumeLayout,
+            design.resolumeTypography,
+            design.verseBlockOrder,
+            "resolume",
+            design.crusadeEnglishCase,
+            design.crusadeLanguages,
+          ),
+        };
+      });
+      setPages((p) => [...p, ...newPages]);
+      selectPage(newPages[0]!.id, "both");
+      return newPages.length;
+    },
+    [pages, design, selectPage],
   );
 
   const addPage = useCallback(async () => {
@@ -141,6 +224,7 @@ export function usePageQueue(
               design.verseBlockOrder,
               "live",
               design.crusadeEnglishCase,
+              design.crusadeLanguages,
             ),
             resolumeTypographySizes: computeAutoFitBodyFontOverrides(
               updated,
@@ -149,6 +233,7 @@ export function usePageQueue(
               design.verseBlockOrder,
               "resolume",
               design.crusadeEnglishCase,
+              design.crusadeLanguages,
             ),
           };
         }),
@@ -315,6 +400,7 @@ export function usePageQueue(
     onPreview,
     addPage,
     addDraftItems,
+    addDeclarationCards,
     updateSelectedHighlights,
     updateSelectedText,
     updateSelectedTitles,

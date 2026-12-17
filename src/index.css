@@ -424,6 +424,22 @@ body {
   border-top: none;
 }
 
+.verse-order-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.verse-order-control .toolbar-field--wide {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+}
+
+.verse-order-control select {
+  width: 100%;
+}
+
 .app-edit-rail__title {
   margin: 0 0 0.25rem;
   font-size: 1rem;
@@ -2230,6 +2246,58 @@ h2 {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+
+.declaration-topic-modal {
+  width: min(100%, 44rem);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.declaration-topic-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+  min-width: 0;
+}
+
+.declaration-topic-modal__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .declaration-topic-modal__columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.declaration-topic-modal__hint {
+  margin: 0 0 0.75rem;
+}
+
+.declaration-topic-modal__textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.55rem;
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+
+.declaration-topic__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
 .page-queue-panel__export {

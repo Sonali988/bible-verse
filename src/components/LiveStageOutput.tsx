@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { LayoutSpec, TypographySpec, VersePage } from "../bible/types";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 import { LiveCardStage } from "./LiveCardStage";
 
@@ -11,6 +12,7 @@ type Props = {
   versionLabelEn: string;
   versionLabelHi: string;
   verseBlockOrder: VerseBlockOrder;
+  crusadeLanguages?: CrusadeLanguages;
   className?: string;
 };
 
@@ -23,6 +25,7 @@ export function LiveStageOutput({
   versionLabelEn,
   versionLabelHi,
   verseBlockOrder,
+  crusadeLanguages,
   className,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -60,6 +63,7 @@ export function LiveStageOutput({
           versionLabelEn={versionLabelEn}
           versionLabelHi={versionLabelHi}
           verseBlockOrder={verseBlockOrder}
+          crusadeLanguages={crusadeLanguages}
           scale={scaleX}
           scaleY={scaleY}
         />

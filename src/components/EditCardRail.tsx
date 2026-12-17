@@ -3,6 +3,7 @@ import { DesignToolbar } from "./DesignToolbar";
 import { VerseOrderControl } from "./VerseOrderControl";
 import type { ExportVariant } from "../export/exportVariant";
 import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 
 type Props = {
@@ -10,13 +11,15 @@ type Props = {
   workflowVariant: ExportVariant;
   verseBlockOrder: VerseBlockOrder;
   crusadeEnglishCase: CrusadeEnglishCase;
+  crusadeLanguages: CrusadeLanguages;
   cardLayout: LayoutSpec;
   resolumeLayout: LayoutSpec;
   typography: TypographySpec;
   resolumeTypography: TypographySpec;
   onVariantChange: (variant: ExportVariant) => void;
-  onVerseBlockOrderChange: (order: VerseBlockOrder) => void;
+  onModeChange: (mode: "service" | "crusade") => void;
   onCrusadeEnglishCaseChange: (value: CrusadeEnglishCase) => void;
+  onCrusadeLanguagesChange: (value: CrusadeLanguages) => void;
   onUpdateCardLayout: (fn: (prev: LayoutSpec) => LayoutSpec) => void;
   onUpdateTypography: (fn: (prev: TypographySpec) => TypographySpec) => void;
   onUpdateResolumeLayout: (fn: (prev: LayoutSpec) => LayoutSpec) => void;
@@ -31,13 +34,15 @@ export function EditCardRail({
   workflowVariant,
   verseBlockOrder,
   crusadeEnglishCase,
+  crusadeLanguages,
   cardLayout,
   resolumeLayout,
   typography,
   resolumeTypography,
   onVariantChange,
-  onVerseBlockOrderChange,
+  onModeChange,
   onCrusadeEnglishCaseChange,
+  onCrusadeLanguagesChange,
   onUpdateCardLayout,
   onUpdateTypography,
   onUpdateResolumeLayout,
@@ -62,9 +67,11 @@ export function EditCardRail({
       <section className="panel app-edit-rail__panel app-edit-rail__panel--order">
         <VerseOrderControl
           value={verseBlockOrder}
-          onChange={onVerseBlockOrderChange}
+          onModeChange={onModeChange}
           crusadeEnglishCase={crusadeEnglishCase}
           onCrusadeEnglishCaseChange={onCrusadeEnglishCaseChange}
+          crusadeLanguages={crusadeLanguages}
+          onCrusadeLanguagesChange={onCrusadeLanguagesChange}
         />
       </section>
       <div className="variant-tabs" role="tablist" aria-label="Edit card variant">

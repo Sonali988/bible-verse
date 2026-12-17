@@ -4,6 +4,12 @@ import {
   type CrusadeEnglishCase,
   formatCrusadeEnglishVerse,
 } from "./crusadeEnglishCase";
+import {
+  crusadeHindiAbove,
+  crusadeShowsEnglish,
+  crusadeShowsHindi,
+  type CrusadeLanguages,
+} from "./crusadeLanguages";
 import { verseBodyEdgePadding } from "./verseBoxStyle";
 
 /** LED crusade strip — upper portion of frame, centered (reference graphics). */
@@ -183,7 +189,10 @@ function fitCrusadeStack(
   typography: TypographySpec,
   englishCase: CrusadeEnglishCase,
   maxScale: number,
+  languages: CrusadeLanguages = "en-first",
 ): CrusadeResolumeSizes {
+  const showEn = crusadeShowsEnglish(languages);
+  const showHi = crusadeShowsHindi(languages);
   const contentW = crusadeContentWidth(layout);
   const maxStackHeight = crusadeMaxStackHeight(layout);
   const baseEn = CRUSADE_DEFAULT_BODY_FONT_EN;
@@ -199,7 +208,9 @@ function fitCrusadeStack(
     const mid = (lo + hi) / 2;
     const fontEn = Math.max(8, Math.round(baseEn * mid));
     const fontHi = Math.max(8, Math.round(baseHi * mid));
-    const enH = crusadeBodyBoxHeight(
+    const enH = !showEn
+      ? 0
+      : crusadeBodyBoxHeight(
       page.textEn,
       contentW,
       fontEn,
@@ -208,7 +219,9 @@ function fitCrusadeStack(
       "en",
       englishCase,
     );
-    const hiH = crusadeBodyBoxHeight(
+    const hiH = !showHi
+      ? 0
+      : crusadeBodyBoxHeight(
       page.textHi,
       contentW,
       fontHi,
@@ -232,7 +245,7 @@ function fitCrusadeStack(
   const bodyFontPxEn = Math.max(8, Math.round(baseEn * bestScale));
   const bodyFontPxHi = Math.max(8, Math.round(baseHi * bestScale));
 
-  if (bestEnH === 0 && page.textEn.trim()) {
+  if (showEn && bestEnH === 0 && page.textEn.trim()) {
     bestEnH = crusadeBodyBoxHeight(
       page.textEn,
       contentW,
@@ -243,7 +256,7 @@ function fitCrusadeStack(
       englishCase,
     );
   }
-  if (bestHiH === 0 && page.textHi.trim()) {
+  if (showHi && bestHiH === 0 && page.textHi.trim()) {
     bestHiH = crusadeBodyBoxHeight(
       page.textHi,
       contentW,
@@ -268,8 +281,9 @@ export function computeCrusadeResolumeSizes(
   layout: LayoutSpec,
   typography: TypographySpec,
   englishCase: CrusadeEnglishCase,
+  languages: CrusadeLanguages = "en-first",
 ): CrusadeResolumeSizes {
-  return fitCrusadeStack(page, layout, typography, englishCase, 1.08);
+  return fitCrusadeStack(page, layout, typography, englishCase, 1.08, languages);
 }
 
 /** Place verses using merged typography (per-card overrides respected). */
@@ -278,6 +292,7 @@ export function crusadeSizesFromTypography(
   layout: LayoutSpec,
   typography: TypographySpec,
   englishCase: CrusadeEnglishCase,
+  languages: CrusadeLanguages = "en-first",
 ): CrusadeResolumeSizes {
   const maxScale = Math.max(
     typography.bodyFontPxEn / CRUSADE_DEFAULT_BODY_FONT_EN,
@@ -290,6 +305,7 @@ export function crusadeSizesFromTypography(
     typography,
     englishCase,
     Math.min(maxScale, 1.35),
+    languages,
   );
 }
 
@@ -302,6 +318,7 @@ export type CrusadeResolumeRects = {
 export function crusadeResolumeRects(
   layout: LayoutSpec,
   sizes: CrusadeResolumeSizes,
+  languages: CrusadeLanguages = "en-first",
 ): CrusadeResolumeRects {
   const contentW = crusadeContentWidth(layout);
   const contentX = Math.round((layout.width - contentW) / 2);
@@ -311,23 +328,27 @@ export function crusadeResolumeRects(
     width: contentW,
     height: CRUSADE_TITLE_HEIGHT_PX,
   };
+  const hindiAbove = crusadeHindiAbove(languages);
+  const stack = hindiAbove
+    ? [
+        { script: "hi" as const, height: sizes.hiBodyHeight },
+        { script: "en" as const, height: sizes.enBodyHeight },
+      ]
+    : [
+        { script: "en" as const, height: sizes.enBodyHeight },
+        { script: "hi" as const, height: sizes.hiBodyHeight },
+      ];
   let y = crusadeStackTop();
-  const bodyEn: Rect = {
-    x: contentX,
-    y,
-    width: contentW,
-    height: Math.max(0, sizes.enBodyHeight),
+  const placed = {
+    en: { x: contentX, y, width: contentW, height: 0 },
+    hi: { x: contentX, y, width: contentW, height: 0 },
   };
-  if (sizes.enBodyHeight > 0) {
-    y += sizes.enBodyHeight + CRUSADE_BLOCK_GAP_PX;
+  for (const block of stack) {
+    const height = Math.max(0, block.height);
+    placed[block.script] = { x: contentX, y, width: contentW, height };
+    if (height > 0) y += height + CRUSADE_BLOCK_GAP_PX;
   }
-  const bodyHi: Rect = {
-    x: contentX,
-    y,
-    width: contentW,
-    height: Math.max(0, sizes.hiBodyHeight),
-  };
-  return { title, bodyEn, bodyHi };
+  return { title, bodyEn: placed.en, bodyHi: placed.hi };
 }
 
 export function crusadeBodyPaddingStyle(

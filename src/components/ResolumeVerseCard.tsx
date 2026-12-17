@@ -16,6 +16,7 @@ import {
   crusadeEnglishBodyTransform,
   type CrusadeEnglishCase,
 } from "../lib/crusadeEnglishCase";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import {
   isCrusadeOrder,
   isSingleLanguageOrder,
@@ -24,6 +25,7 @@ import {
   type VerseBlockOrder,
 } from "../lib/verseBlockOrder";
 import { ResolumeCrusadeVerseCard } from "./ResolumeCrusadeVerseCard";
+import { DeclarationCard } from "./DeclarationCard";
 import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
 import {
   absoluteTextBox,
@@ -40,6 +42,7 @@ export type ResolumeVerseCardProps = {
   versionLabelHi: string;
   verseBlockOrder?: VerseBlockOrder;
   crusadeEnglishCase?: CrusadeEnglishCase;
+  crusadeLanguages?: CrusadeLanguages;
 };
 
 function titleFlexJustify(
@@ -81,12 +84,28 @@ export function ResolumeVerseCard({
   versionLabelHi,
   verseBlockOrder = "hi-first",
   crusadeEnglishCase = "all-caps",
+  crusadeLanguages = "en-first",
 }: ResolumeVerseCardProps) {
   const [bgLoadFailed, setBgLoadFailed] = useState(false);
 
   useLayoutEffect(() => {
     setBgLoadFailed(false);
   }, [backgroundDataUrl]);
+
+  if (page.declaration) {
+    return (
+      <DeclarationCard
+        layout={layout}
+        typography={typography}
+        page={page}
+        backgroundDataUrl={backgroundDataUrl}
+        variant="resolume"
+        verseBlockOrder={verseBlockOrder}
+        crusadeLanguages={crusadeLanguages}
+        crusadeEnglishCase={crusadeEnglishCase}
+      />
+    );
+  }
 
   if (isCrusadeOrder(verseBlockOrder)) {
     return (
@@ -98,6 +117,7 @@ export function ResolumeVerseCard({
         versionLabelEn={versionLabelEn}
         versionLabelHi={versionLabelHi}
         crusadeEnglishCase={crusadeEnglishCase}
+        crusadeLanguages={crusadeLanguages}
       />
     );
   }

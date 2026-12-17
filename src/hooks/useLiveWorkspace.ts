@@ -31,12 +31,18 @@ import {
   type PersistedState,
 } from "../lib/storage";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
+import {
+  DEFAULT_CRUSADE_LANGUAGES,
+  normalizeCrusadeLanguages,
+  type CrusadeLanguages,
+} from "../lib/crusadeLanguages";
 
 export type LiveWorkspaceSnapshot = {
   pages: VersePage[];
   cardLayout: LayoutSpec;
   typography: TypographySpec;
   verseBlockOrder: VerseBlockOrder;
+  crusadeLanguages: CrusadeLanguages;
   backgrounds: BackgroundSlots;
   liveOutputPageId: string | null;
   englishLabel: string;
@@ -56,6 +62,9 @@ function snapshotFromPartial(
     ),
     typography: normalizeTypography(partial.typography ?? defaultTypography()),
     verseBlockOrder: partial.verseBlockOrder ?? DEFAULT_VERSE_BLOCK_ORDER,
+    crusadeLanguages: normalizeCrusadeLanguages(
+      partial.crusadeLanguages ?? DEFAULT_CRUSADE_LANGUAGES,
+    ),
     backgrounds,
     liveOutputPageId,
     englishLabel:

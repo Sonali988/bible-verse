@@ -1,3 +1,5 @@
+import type { PageDeclaration } from "../lib/declarations";
+
 export type VerseRef = {
   bookId: string;
   chapter: number;
@@ -88,6 +90,8 @@ export type VersePage = {
   titleHiOverride?: string;
   /** Optional custom English section title (reference + version line). */
   titleEnOverride?: string;
+  /** Declaration card: sentences stacked Hindi over English (no verse reference). */
+  declaration?: PageDeclaration;
 };
 
 const PAGE_TYPOGRAPHY_OVERRIDE_KEYS = [

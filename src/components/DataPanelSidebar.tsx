@@ -9,6 +9,9 @@ import {
 } from "../config/hindiSources";
 import type { SavedSection } from "../lib/savedSections";
 import { BACKGROUND_SLOT_COUNT, type BackgroundSlots } from "../lib/storage";
+import type { DeclarationTopic } from "../lib/declarations";
+import { DeclarationsPanel } from "./DeclarationsPanel";
+import type { DeclarationTopicDraft } from "./DeclarationTopicModal";
 import { SavedSectionsPanel } from "./SavedSectionsPanel";
 
 type BundledStatus = "loading" | "loaded" | "partial" | "missing";
@@ -47,6 +50,11 @@ type Props = {
   onMoveSavedToQueue: (sectionId: string, pageId: string) => void | Promise<void>;
   onCopyAllSavedToQueue: (sectionId: string) => void | Promise<void>;
   onRemoveFromSavedSection: (sectionId: string, pageId: string) => void;
+  declarationTopics: DeclarationTopic[];
+  onCreateDeclarationTopic: (draft: DeclarationTopicDraft) => void;
+  onUpdateDeclarationTopic: (topicId: string, draft: DeclarationTopicDraft) => void;
+  onDeleteDeclarationTopic: (topicId: string) => void;
+  onAddDeclarationToQueue: (topic: DeclarationTopic) => void | Promise<unknown>;
 };
 
 export function DataPanelSidebar({
@@ -83,6 +91,11 @@ export function DataPanelSidebar({
   onMoveSavedToQueue,
   onCopyAllSavedToQueue,
   onRemoveFromSavedSection,
+  declarationTopics,
+  onCreateDeclarationTopic,
+  onUpdateDeclarationTopic,
+  onDeleteDeclarationTopic,
+  onAddDeclarationToQueue,
 }: Props) {
   return (
     <>
@@ -125,6 +138,15 @@ export function DataPanelSidebar({
             onMoveToQueue={onMoveSavedToQueue}
             onCopyAllToQueue={onCopyAllSavedToQueue}
             onRemoveFromSection={onRemoveFromSavedSection}
+          />
+
+          <DeclarationsPanel
+            topics={declarationTopics}
+            exportBusy={exportBusy}
+            onCreateTopic={onCreateDeclarationTopic}
+            onUpdateTopic={onUpdateDeclarationTopic}
+            onDeleteTopic={onDeleteDeclarationTopic}
+            onAddToQueue={onAddDeclarationToQueue}
           />
 
           <section className="panel panel--sidebar">

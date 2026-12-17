@@ -164,7 +164,19 @@ export function PageQueuePanel({
             })}
           </div>
 
-          {selected && (
+          {selected?.declaration && (
+            <div className="page-queue-highlights page-queue-highlights--edit">
+              <p className="page-queue-highlights__title">
+                {formatReference(selected.ref)} — {selected.declaration.topic}
+              </p>
+              <p className="hint page-queue-highlights__hint">
+                Declaration card. Edit the topic in the Data panel, then add it to
+                the queue again to refresh these cards.
+              </p>
+            </div>
+          )}
+
+          {selected && !selected.declaration && (
             <div className="page-queue-highlights page-queue-highlights--edit">
               <div className="page-queue-highlights__head">
                 <div>
@@ -219,7 +231,7 @@ export function PageQueuePanel({
         onClose={() => setRemoveAllConfirmOpen(false)}
       />
 
-      {selected && (
+      {selected && !selected.declaration && (
         <VerseTitleModal
           open={titleModalOpen}
           page={selected}

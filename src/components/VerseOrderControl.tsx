@@ -1,37 +1,57 @@
 import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
+
+type CardMode = "service" | "crusade";
 
 type Props = {
   value: VerseBlockOrder;
-  onChange: (order: VerseBlockOrder) => void;
+  onModeChange: (mode: CardMode) => void;
   crusadeEnglishCase: CrusadeEnglishCase;
   onCrusadeEnglishCaseChange: (value: CrusadeEnglishCase) => void;
+  crusadeLanguages: CrusadeLanguages;
+  onCrusadeLanguagesChange: (value: CrusadeLanguages) => void;
 };
 
 export function VerseOrderControl({
   value,
-  onChange,
+  onModeChange,
   crusadeEnglishCase,
   onCrusadeEnglishCaseChange,
+  crusadeLanguages,
+  onCrusadeLanguagesChange,
 }: Props) {
+  const crusade = value === "crusade";
+  const language = crusade ? crusadeLanguages : value;
   return (
     <div className="verse-order-control">
       <p className="design-toolbar__section-label">Verse Mode</p>
       <label className="toolbar-field toolbar-field--wide">
-        <span>Layout (Live unchanged in Crusade mode)</span>
+        <span>Mode</span>
         <select
-          value={value}
-          onChange={(e) => onChange(e.target.value as VerseBlockOrder)}
+          value={crusade ? "crusade" : "service"}
+          onChange={(e) => onModeChange(e.target.value as CardMode)}
         >
-          <option value="hi-first">Hindi above English</option>
-          <option value="en-first">English above Hindi</option>
-          <option value="hi-only">Hindi only</option>
-          <option value="en-only">English only</option>
-          <option value="crusade">Crusade (Resolume only)</option>
+          <option value="service">Service mode</option>
+          <option value="crusade">Crusade mode</option>
         </select>
       </label>
       <label className="toolbar-field toolbar-field--wide">
-        <span>Resolume English (verse &amp; ref line)</span>
+        <span>Language</span>
+        <select
+          value={language}
+          onChange={(e) =>
+            onCrusadeLanguagesChange(e.target.value as CrusadeLanguages)
+          }
+        >
+          <option value="hi-first">Hindi over English</option>
+          <option value="en-first">English over Hindi</option>
+          <option value="hi-only">Hindi only</option>
+          <option value="en-only">English only</option>
+        </select>
+      </label>
+      <label className="toolbar-field toolbar-field--wide">
+        <span>English case</span>
         <select
           value={crusadeEnglishCase}
           onChange={(e) =>

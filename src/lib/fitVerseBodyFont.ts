@@ -6,10 +6,12 @@ import {
   type VersePage,
 } from "../bible/types";
 import { computeCrusadeResolumeSizes } from "./crusadeResolumeLayout";
+import { declarationFontOverrides } from "./declarationLayout";
 import {
   crusadeEnglishBodyTransform,
   type CrusadeEnglishCase,
 } from "./crusadeEnglishCase";
+import type { CrusadeLanguages } from "./crusadeLanguages";
 import {
   liveVerseBlockOrder,
   verseBodyRect,
@@ -191,19 +193,33 @@ export function fitVerseBodyFontPx(input: FitVerseBodyFontInput): number {
 
 /** Per-page body font overrides for one layout + typography preset. */
 export function computeAutoFitBodyFontOverrides(
-  page: Pick<VersePage, "textEn" | "textHi">,
+  page: Pick<VersePage, "textEn" | "textHi" | "declaration">,
   layout: LayoutSpec,
   typography: TypographySpec,
   verseBlockOrder: VerseBlockOrder,
   cardVariant: VerseCardMeasureVariant = "live",
   crusadeEnglishCase: CrusadeEnglishCase = "all-caps",
+  crusadeLanguages: CrusadeLanguages = "en-first",
 ): Pick<PageTypographyOverrides, "bodyFontPxHi" | "bodyFontPxEn"> {
+  if (page.declaration) {
+    return declarationFontOverrides(
+      page.declaration,
+      layout,
+      typography,
+      cardVariant,
+      verseBlockOrder,
+      crusadeEnglishCase,
+      crusadeLanguages,
+    );
+  }
+
   if (verseBlockOrder === "crusade" && cardVariant === "resolume") {
     const sizes = computeCrusadeResolumeSizes(
       page,
       layout,
       typography,
       crusadeEnglishCase,
+      crusadeLanguages,
     );
     return {
       bodyFontPxEn: sizes.bodyFontPxEn,
@@ -211,7 +227,7 @@ export function computeAutoFitBodyFontOverrides(
     };
   }
 
-  const fitOrder = liveVerseBlockOrder(verseBlockOrder);
+  const fitOrder = liveVerseBlockOrder(verseBlockOrder, crusadeLanguages);
   const resolumeCompact =
     cardVariant === "resolume" && (fitOrder === "hi-only" || fitOrder === "en-only");
   const bodyRectOptions = resolumeCompact
@@ -288,6 +304,7 @@ export function refitPagesBodyFonts(
   resolumeTypography: TypographySpec,
   verseBlockOrder: VerseBlockOrder,
   crusadeEnglishCase: CrusadeEnglishCase = "all-caps",
+  crusadeLanguages: CrusadeLanguages = "en-first",
 ): VersePage[] {
   return pages.map((page) => ({
     ...page,
@@ -298,6 +315,7 @@ export function refitPagesBodyFonts(
       verseBlockOrder,
       "live",
       crusadeEnglishCase,
+      crusadeLanguages,
     ),
     resolumeTypographySizes: computeAutoFitBodyFontOverrides(
       page,
@@ -306,6 +324,7 @@ export function refitPagesBodyFonts(
       verseBlockOrder,
       "resolume",
       crusadeEnglishCase,
+      crusadeLanguages,
     ),
   }));
 }

@@ -5,6 +5,7 @@ import {
   type TypographySpec,
   type VersePage,
 } from "../bible/types";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 import { VerseCard } from "./VerseCard";
 
@@ -16,6 +17,7 @@ type Props = {
   versionLabelEn: string;
   versionLabelHi: string;
   verseBlockOrder: VerseBlockOrder;
+  crusadeLanguages?: CrusadeLanguages;
   /** Horizontal scale of the card inside its box (1 = native pixels). */
   scale: number;
   /** Vertical scale; defaults to `scale` (uniform). */
@@ -33,6 +35,7 @@ export function LiveCardStage({
   versionLabelEn,
   versionLabelHi,
   verseBlockOrder,
+  crusadeLanguages,
   scale,
   scaleY = scale,
   className,
@@ -69,6 +72,7 @@ export function LiveCardStage({
           versionLabelEn={page.versionLabelEn ?? versionLabelEn}
           versionLabelHi={page.versionLabelHi ?? versionLabelHi}
           verseBlockOrder={verseBlockOrder}
+          crusadeLanguages={crusadeLanguages}
         />
       </div>
     </div>

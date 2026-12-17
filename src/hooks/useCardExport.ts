@@ -13,6 +13,7 @@ import type { ExportVariant } from "../export/exportVariant";
 import { datedZipFileName, uniqueExportPngFileNames } from "../lib/exportFileNames";
 import { formatReference } from "../lib/referenceParser";
 import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 import type { LayoutSpec, TypographySpec } from "../bible/types";
 
@@ -28,6 +29,7 @@ type ExportHostProps = {
   hindiLabel: string;
   verseBlockOrder: VerseBlockOrder;
   crusadeEnglishCase: CrusadeEnglishCase;
+  crusadeLanguages: CrusadeLanguages;
 };
 
 export function useCardExport(hostProps: ExportHostProps) {
@@ -75,6 +77,7 @@ export function useCardExport(hostProps: ExportHostProps) {
       labelHi: hostProps.hindiLabel,
       verseBlockOrder: hostProps.verseBlockOrder,
       crusadeEnglishCase: hostProps.crusadeEnglishCase,
+      crusadeLanguages: hostProps.crusadeLanguages,
     });
   }, [hostProps]);
 
@@ -148,6 +151,9 @@ export function useCardExport(hostProps: ExportHostProps) {
           hostProps.englishLabel,
           hostProps.hindiLabel,
           hostProps.verseBlockOrder,
+          true,
+          false,
+          hostProps.crusadeLanguages,
         );
         const tracker = await runExportBatch(variant, list, "png", (_p, blob, i) => {
           files.push({ name: names[i]!, blob });
@@ -167,6 +173,7 @@ export function useCardExport(hostProps: ExportHostProps) {
       hostProps.englishLabel,
       hostProps.hindiLabel,
       hostProps.verseBlockOrder,
+      hostProps.crusadeLanguages,
     ],
   );
 
@@ -185,6 +192,7 @@ export function useCardExport(hostProps: ExportHostProps) {
           hostProps.verseBlockOrder,
           false,
           true,
+          hostProps.crusadeLanguages,
         );
         const tracker = await runExportBatch(variant, list, "zip", (p, blob, i) => {
           entries.push({
@@ -209,6 +217,7 @@ export function useCardExport(hostProps: ExportHostProps) {
       hostProps.englishLabel,
       hostProps.hindiLabel,
       hostProps.verseBlockOrder,
+      hostProps.crusadeLanguages,
     ],
   );
 

@@ -7,12 +7,14 @@ export type SharedAppState = {
   updatedAt: number;
   pages: unknown;
   savedSections?: unknown;
+  declarationTopics?: unknown;
   cardLayout: unknown;
   resolumeLayout: unknown;
   typography: unknown;
   resolumeTypography: unknown;
   verseBlockOrder: unknown;
   crusadeEnglishCase?: unknown;
+  crusadeLanguages?: unknown;
   hindiSourceId: string;
   englishSqliteVersionId: string;
   backgrounds: {

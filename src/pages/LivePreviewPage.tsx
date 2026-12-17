@@ -358,6 +358,7 @@ export default function LivePreviewPage() {
                 versionLabelEn={snapshot.englishLabel}
                 versionLabelHi={snapshot.hindiLabel}
                 verseBlockOrder={snapshot.verseBlockOrder}
+                crusadeLanguages={snapshot.crusadeLanguages}
                 scale={previewScale}
                 className="live-preview__canvas"
               />
