@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CrusadeEnglishCase } from "./lib/crusadeEnglishCase";
+import type { CrusadeLanguages } from "./lib/crusadeLanguages";
 import { refitPagesBodyFonts } from "./lib/fitVerseBodyFont";
 import type { VerseBlockOrder } from "./lib/verseBlockOrder";
 import type { AppBootstrapData } from "./AppBootstrap";
@@ -76,11 +77,16 @@ export default function App({
       resolumeTypography: design.resolumeTypography,
       verseBlockOrder: design.verseBlockOrder,
       crusadeEnglishCase: design.crusadeEnglishCase,
+      crusadeLanguages: design.crusadeLanguages,
     },
   );
 
   const refitQueueFonts = useCallback(
-    (order: VerseBlockOrder, englishCase: CrusadeEnglishCase) => {
+    (
+      order: VerseBlockOrder,
+      englishCase: CrusadeEnglishCase,
+      languages: CrusadeLanguages,
+    ) => {
       void document.fonts.ready.then(() => {
         queue.setPages((pages) =>
           refitPagesBodyFonts(
@@ -91,6 +97,7 @@ export default function App({
             design.resolumeTypography,
             order,
             englishCase,
+            languages,
           ),
         );
       });
@@ -104,20 +111,57 @@ export default function App({
     ],
   );
 
-  const onVerseBlockOrderChange = useCallback(
-    (order: VerseBlockOrder) => {
-      design.setVerseBlockOrder(order);
-      refitQueueFonts(order, design.crusadeEnglishCase);
-    },
-    [design.crusadeEnglishCase, design.setVerseBlockOrder, refitQueueFonts],
-  );
-
   const onCrusadeEnglishCaseChange = useCallback(
     (englishCase: CrusadeEnglishCase) => {
       design.setCrusadeEnglishCase(englishCase);
-      refitQueueFonts(design.verseBlockOrder, englishCase);
+      refitQueueFonts(design.verseBlockOrder, englishCase, design.crusadeLanguages);
     },
-    [design.setCrusadeEnglishCase, design.verseBlockOrder, refitQueueFonts],
+    [
+      design.crusadeLanguages,
+      design.setCrusadeEnglishCase,
+      design.verseBlockOrder,
+      refitQueueFonts,
+    ],
+  );
+
+  const onCrusadeLanguagesChange = useCallback(
+    (languages: CrusadeLanguages) => {
+      design.setCrusadeLanguages(languages);
+      if (design.verseBlockOrder === "crusade") {
+        refitQueueFonts("crusade", design.crusadeEnglishCase, languages);
+        return;
+      }
+      design.setVerseBlockOrder(languages);
+      refitQueueFonts(languages, design.crusadeEnglishCase, languages);
+    },
+    [
+      design.crusadeEnglishCase,
+      design.setCrusadeLanguages,
+      design.setVerseBlockOrder,
+      design.verseBlockOrder,
+      refitQueueFonts,
+    ],
+  );
+
+  const onCardModeChange = useCallback(
+    (mode: "service" | "crusade") => {
+      const language: CrusadeLanguages =
+        design.verseBlockOrder === "crusade"
+          ? design.crusadeLanguages
+          : design.verseBlockOrder;
+      design.setCrusadeLanguages(language);
+      const order: VerseBlockOrder = mode === "crusade" ? "crusade" : language;
+      design.setVerseBlockOrder(order);
+      refitQueueFonts(order, design.crusadeEnglishCase, language);
+    },
+    [
+      design.crusadeEnglishCase,
+      design.crusadeLanguages,
+      design.setCrusadeLanguages,
+      design.setVerseBlockOrder,
+      design.verseBlockOrder,
+      refitQueueFonts,
+    ],
   );
 
   useEffect(() => {
@@ -141,12 +185,13 @@ export default function App({
       resolumeTypography: design.resolumeTypography,
       verseBlockOrder: design.verseBlockOrder,
       crusadeEnglishCase: design.crusadeEnglishCase,
+      crusadeLanguages: design.crusadeLanguages,
       hindiSourceId: bible.hindiSourceId,
       englishSqliteVersionId: bible.englishVersionId,
       backgrounds,
       liveOutputPageId,
     }),
-    [queue.pages, queue.savedSections, design.cardLayout, design.typography, design.resolumeLayout, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, bible.hindiSourceId, bible.englishVersionId, backgrounds, liveOutputPageId],
+    [queue.pages, queue.savedSections, design.cardLayout, design.typography, design.resolumeLayout, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, design.crusadeLanguages, bible.hindiSourceId, bible.englishVersionId, backgrounds, liveOutputPageId],
   );
 
   const { sharedSaveState, bgSaveWarning, setBgSaveWarning } = useAppPersistence(
@@ -166,8 +211,9 @@ export default function App({
       hindiLabel: bible.hindiLabel,
       verseBlockOrder: design.verseBlockOrder,
       crusadeEnglishCase: design.crusadeEnglishCase,
+      crusadeLanguages: design.crusadeLanguages,
     }),
-    [design.cardLayout, design.resolumeLayout, design.typography, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, cardBackgroundUrl, bible.englishLabel, bible.hindiLabel],
+    [design.cardLayout, design.resolumeLayout, design.typography, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, design.crusadeLanguages, cardBackgroundUrl, bible.englishLabel, bible.hindiLabel],
   );
 
   const cardExport = useCardExport(exportHostProps);
@@ -351,6 +397,7 @@ export default function App({
                 hindiLabel={bible.hindiLabel}
                 verseBlockOrder={design.verseBlockOrder}
                 crusadeEnglishCase={design.crusadeEnglishCase}
+                crusadeLanguages={design.crusadeLanguages}
                 previewScale={design.previewScale}
                 previewScaledSize={design.previewScaledSize}
                 previewScaleResolume={design.previewScaleResolume}
@@ -384,13 +431,15 @@ export default function App({
               workflowVariant={workflowVariant}
               verseBlockOrder={design.verseBlockOrder}
               crusadeEnglishCase={design.crusadeEnglishCase}
+              crusadeLanguages={design.crusadeLanguages}
               cardLayout={design.cardLayout}
               resolumeLayout={design.resolumeLayout}
               typography={design.typography}
               resolumeTypography={design.resolumeTypography}
               onVariantChange={setWorkflowVariant}
-              onVerseBlockOrderChange={onVerseBlockOrderChange}
+              onModeChange={onCardModeChange}
               onCrusadeEnglishCaseChange={onCrusadeEnglishCaseChange}
+              onCrusadeLanguagesChange={onCrusadeLanguagesChange}
               onUpdateCardLayout={design.updateCardLayout}
               onUpdateTypography={design.updateTypography}
               onUpdateResolumeLayout={design.updateResolumeLayout}

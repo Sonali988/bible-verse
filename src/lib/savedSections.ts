@@ -3,6 +3,7 @@ import { computeAutoFitBodyFontOverrides } from "./fitVerseBodyFont";
 import { newId } from "./id";
 import { normalizeVerseRef } from "./referenceParser";
 import type { CrusadeEnglishCase } from "./crusadeEnglishCase";
+import type { CrusadeLanguages } from "./crusadeLanguages";
 import type { VerseBlockOrder } from "./verseBlockOrder";
 import type { LayoutSpec, TypographySpec } from "../bible/types";
 
@@ -20,6 +21,7 @@ type QueueDesign = {
   resolumeTypography: TypographySpec;
   verseBlockOrder: VerseBlockOrder;
   crusadeEnglishCase: CrusadeEnglishCase;
+  crusadeLanguages: CrusadeLanguages;
 };
 
 function normalizePage(
@@ -96,6 +98,7 @@ export function copyVersePageToQueue(
       design.verseBlockOrder,
       "live",
       design.crusadeEnglishCase,
+      design.crusadeLanguages,
     ),
     resolumeTypographySizes: computeAutoFitBodyFontOverrides(
       base,
@@ -104,6 +107,7 @@ export function copyVersePageToQueue(
       design.verseBlockOrder,
       "resolume",
       design.crusadeEnglishCase,
+      design.crusadeLanguages,
     ),
   };
 }

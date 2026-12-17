@@ -17,6 +17,10 @@ import {
   normalizeCrusadeEnglishCase,
 } from "./crusadeEnglishCase";
 import {
+  DEFAULT_CRUSADE_LANGUAGES,
+  normalizeCrusadeLanguages,
+} from "./crusadeLanguages";
+import {
   DEFAULT_VERSE_BLOCK_ORDER,
   loadPersisted,
   normalizePersisted,
@@ -87,6 +91,10 @@ function buildPersistedForRemote(
       partial.crusadeEnglishCase != null
         ? normalizeCrusadeEnglishCase(partial.crusadeEnglishCase)
         : DEFAULT_CRUSADE_ENGLISH_CASE,
+    crusadeLanguages:
+      partial.crusadeLanguages != null
+        ? normalizeCrusadeLanguages(partial.crusadeLanguages)
+        : DEFAULT_CRUSADE_LANGUAGES,
     hindiSourceId: normalizeHindiSourceId(partial.hindiSourceId),
     englishSqliteVersionId: normalizeEnglishSqliteVersionId(
       partial.englishSqliteVersionId,

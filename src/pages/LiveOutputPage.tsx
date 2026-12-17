@@ -125,6 +125,7 @@ export default function LiveOutputPage() {
           versionLabelEn={snapshot.englishLabel}
           versionLabelHi={snapshot.hindiLabel}
           verseBlockOrder={snapshot.verseBlockOrder}
+          crusadeLanguages={snapshot.crusadeLanguages}
         />
       ) : (
         <div className="live-stage-output" />

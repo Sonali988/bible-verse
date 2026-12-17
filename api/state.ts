@@ -13,6 +13,7 @@ export type SharedAppState = {
   resolumeTypography: unknown;
   verseBlockOrder: unknown;
   crusadeEnglishCase?: unknown;
+  crusadeLanguages?: unknown;
   hindiSourceId: string;
   englishSqliteVersionId: string;
   backgrounds: {

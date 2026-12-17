@@ -16,6 +16,7 @@ import {
   liveVerseBlockOrder,
   type VerseBlockOrder,
 } from "../lib/verseBlockOrder";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { highlightSegments } from "../lib/highlightSegments";
@@ -29,6 +30,7 @@ export type VerseCardProps = {
   versionLabelEn: string;
   versionLabelHi: string;
   verseBlockOrder?: VerseBlockOrder;
+  crusadeLanguages?: CrusadeLanguages;
 };
 
 function sectionBox(r: LayoutSpec["bodyEn"]): CSSProperties {
@@ -78,6 +80,7 @@ export function VerseCard({
   versionLabelEn,
   versionLabelHi,
   verseBlockOrder = "hi-first",
+  crusadeLanguages = "hi-first",
 }: VerseCardProps) {
   const [bgLoadFailed, setBgLoadFailed] = useState(false);
 
@@ -90,16 +93,15 @@ export function VerseCard({
   const titleHiText = verseTitleHi(page, versionLabelHi);
   const titleEnText = verseTitleEn(page, versionLabelEn);
 
-  const preferWholeWords = isSingleLanguageOrder(
-    liveVerseBlockOrder(verseBlockOrder),
-  );
+  const liveOrder = liveVerseBlockOrder(verseBlockOrder, crusadeLanguages);
+  const preferWholeWords = isSingleLanguageOrder(liveOrder);
   const wholeWordBodyStyle = preferWholeWords
     ? verseBodyPreferWholeWordsStyle(typography.textAlign)
     : null;
 
-  const blockSequence = liveCardBlockSequence(verseBlockOrder);
+  const blockSequence = liveCardBlockSequence(verseBlockOrder, crusadeLanguages);
   const blockRects = blockSequence.map((kind) =>
-    liveCardRect(layout, kind, verseBlockOrder),
+    liveCardRect(layout, kind, verseBlockOrder, crusadeLanguages),
   );
 
   return (

@@ -10,6 +10,7 @@ import {
   crusadeEnglishBodyTransform,
   type CrusadeEnglishCase,
 } from "./crusadeEnglishCase";
+import type { CrusadeLanguages } from "./crusadeLanguages";
 import {
   liveVerseBlockOrder,
   verseBodyRect,
@@ -197,6 +198,7 @@ export function computeAutoFitBodyFontOverrides(
   verseBlockOrder: VerseBlockOrder,
   cardVariant: VerseCardMeasureVariant = "live",
   crusadeEnglishCase: CrusadeEnglishCase = "all-caps",
+  crusadeLanguages: CrusadeLanguages = "en-first",
 ): Pick<PageTypographyOverrides, "bodyFontPxHi" | "bodyFontPxEn"> {
   if (verseBlockOrder === "crusade" && cardVariant === "resolume") {
     const sizes = computeCrusadeResolumeSizes(
@@ -204,6 +206,7 @@ export function computeAutoFitBodyFontOverrides(
       layout,
       typography,
       crusadeEnglishCase,
+      crusadeLanguages,
     );
     return {
       bodyFontPxEn: sizes.bodyFontPxEn,
@@ -211,7 +214,7 @@ export function computeAutoFitBodyFontOverrides(
     };
   }
 
-  const fitOrder = liveVerseBlockOrder(verseBlockOrder);
+  const fitOrder = liveVerseBlockOrder(verseBlockOrder, crusadeLanguages);
   const resolumeCompact =
     cardVariant === "resolume" && (fitOrder === "hi-only" || fitOrder === "en-only");
   const bodyRectOptions = resolumeCompact
@@ -288,6 +291,7 @@ export function refitPagesBodyFonts(
   resolumeTypography: TypographySpec,
   verseBlockOrder: VerseBlockOrder,
   crusadeEnglishCase: CrusadeEnglishCase = "all-caps",
+  crusadeLanguages: CrusadeLanguages = "en-first",
 ): VersePage[] {
   return pages.map((page) => ({
     ...page,
@@ -298,6 +302,7 @@ export function refitPagesBodyFonts(
       verseBlockOrder,
       "live",
       crusadeEnglishCase,
+      crusadeLanguages,
     ),
     resolumeTypographySizes: computeAutoFitBodyFontOverrides(
       page,
@@ -306,6 +311,7 @@ export function refitPagesBodyFonts(
       verseBlockOrder,
       "resolume",
       crusadeEnglishCase,
+      crusadeLanguages,
     ),
   }));
 }

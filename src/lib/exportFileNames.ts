@@ -1,5 +1,6 @@
 import type { ExportVariant } from "../export/exportVariant";
 import type { VersePage } from "../bible/types";
+import type { CrusadeLanguages } from "./crusadeLanguages";
 import type { VerseBlockOrder } from "./verseBlockOrder";
 import { formatReference, formatReferenceAbbrev } from "./referenceParser";
 function sanitizeFileName(s: string): string {
@@ -16,12 +17,18 @@ export function versionFileSuffix(
   englishLabel: string,
   hindiLabel: string,
   verseBlockOrder: VerseBlockOrder,
+  crusadeLanguages: CrusadeLanguages = "en-first",
 ): string {
   const en = labelAbbrev(englishLabel);
   const hi = labelAbbrev(hindiLabel);
   if (verseBlockOrder === "hi-only") return hi;
   if (verseBlockOrder === "en-only") return en;
-  if (verseBlockOrder === "crusade") return `${en}-${hi}-crusade`;
+  if (verseBlockOrder === "crusade") {
+    if (crusadeLanguages === "en-only") return `${en}-crusade`;
+    if (crusadeLanguages === "hi-only") return `${hi}-crusade`;
+    if (crusadeLanguages === "en-first") return `${en}-${hi}-crusade`;
+    return `${hi}-${en}-crusade`;
+  }
   return verseBlockOrder === "en-first" ? `${en}-${hi}` : `${hi}-${en}`;
 }
 
@@ -44,10 +51,16 @@ export function exportPngFileName(
   verseBlockOrder: VerseBlockOrder,
   includeVariant = true,
   useBookAbbrev = false,
+  crusadeLanguages: CrusadeLanguages = "en-first",
 ): string {
   const englishLabel = page.versionLabelEn ?? fallbackEnglishLabel;
   const hindiLabel = page.versionLabelHi ?? fallbackHindiLabel;
-  const versions = versionFileSuffix(englishLabel, hindiLabel, verseBlockOrder);
+  const versions = versionFileSuffix(
+    englishLabel,
+    hindiLabel,
+    verseBlockOrder,
+    crusadeLanguages,
+  );
   const refLabel = useBookAbbrev
     ? formatReferenceAbbrev(page.ref)
     : formatReference(page.ref);
@@ -64,6 +77,7 @@ export function uniqueExportPngFileNames(
   verseBlockOrder: VerseBlockOrder,
   includeVariant = true,
   useBookAbbrev = false,
+  crusadeLanguages: CrusadeLanguages = "en-first",
 ): string[] {
   const seen = new Map<string, number>();
   return pages.map((page) => {
@@ -75,6 +89,7 @@ export function uniqueExportPngFileNames(
       verseBlockOrder,
       includeVariant,
       useBookAbbrev,
+      crusadeLanguages,
     );
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);

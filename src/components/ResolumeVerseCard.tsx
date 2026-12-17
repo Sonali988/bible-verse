@@ -16,6 +16,7 @@ import {
   crusadeEnglishBodyTransform,
   type CrusadeEnglishCase,
 } from "../lib/crusadeEnglishCase";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import {
   isCrusadeOrder,
   isSingleLanguageOrder,
@@ -40,6 +41,7 @@ export type ResolumeVerseCardProps = {
   versionLabelHi: string;
   verseBlockOrder?: VerseBlockOrder;
   crusadeEnglishCase?: CrusadeEnglishCase;
+  crusadeLanguages?: CrusadeLanguages;
 };
 
 function titleFlexJustify(
@@ -81,6 +83,7 @@ export function ResolumeVerseCard({
   versionLabelHi,
   verseBlockOrder = "hi-first",
   crusadeEnglishCase = "all-caps",
+  crusadeLanguages = "en-first",
 }: ResolumeVerseCardProps) {
   const [bgLoadFailed, setBgLoadFailed] = useState(false);
 
@@ -98,6 +101,7 @@ export function ResolumeVerseCard({
         versionLabelEn={versionLabelEn}
         versionLabelHi={versionLabelHi}
         crusadeEnglishCase={crusadeEnglishCase}
+        crusadeLanguages={crusadeLanguages}
       />
     );
   }

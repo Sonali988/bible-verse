@@ -38,9 +38,12 @@ export function isSingleLanguageOrder(
   return order === "hi-only" || order === "en-only";
 }
 
-/** Live output keeps the standard left-column card when Resolume uses crusade. */
-export function liveVerseBlockOrder(order: VerseBlockOrder): VerseBlockOrder {
-  return order === "crusade" ? "hi-first" : order;
+/** Live output keeps the standard card when Resolume uses crusade, using the chosen language stack. */
+export function liveVerseBlockOrder(
+  order: VerseBlockOrder,
+  whenCrusade: Exclude<VerseBlockOrder, "crusade"> = "hi-first",
+): VerseBlockOrder {
+  return order === "crusade" ? whenCrusade : order;
 }
 
 export function visibleVerseScript(
@@ -144,8 +147,11 @@ export function verseTitleRect(
 
 export type LiveCardBlockKind = "titleHi" | "bodyHi" | "titleEn" | "bodyEn";
 
-export function liveCardBlockSequence(order: VerseBlockOrder): LiveCardBlockKind[] {
-  const liveOrder = liveVerseBlockOrder(order);
+export function liveCardBlockSequence(
+  order: VerseBlockOrder,
+  whenCrusade: Exclude<VerseBlockOrder, "crusade"> = "hi-first",
+): LiveCardBlockKind[] {
+  const liveOrder = liveVerseBlockOrder(order, whenCrusade);
   if (liveOrder === "hi-only") return ["titleHi", "bodyHi"];
   if (liveOrder === "en-only") return ["titleEn", "bodyEn"];
   return liveOrder === "en-first"
@@ -157,8 +163,9 @@ export function liveCardRect(
   layout: LayoutSpec,
   kind: LiveCardBlockKind,
   order: VerseBlockOrder,
+  whenCrusade: Exclude<VerseBlockOrder, "crusade"> = "hi-first",
 ): Rect {
-  const liveOrder = liveVerseBlockOrder(order);
+  const liveOrder = liveVerseBlockOrder(order, whenCrusade);
   switch (kind) {
     case "titleHi":
       return verseTitleRect(layout, "hi", liveOrder);

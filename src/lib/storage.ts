@@ -10,6 +10,10 @@ import {
   type CrusadeEnglishCase,
 } from "./crusadeEnglishCase";
 import {
+  normalizeCrusadeLanguages,
+  type CrusadeLanguages,
+} from "./crusadeLanguages";
+import {
   DEFAULT_VERSE_BLOCK_ORDER,
   normalizeVerseBlockOrder,
   type VerseBlockOrder,
@@ -52,6 +56,7 @@ const K_TYPO = "bvc:typography";
 const K_RESOLUME_TYPO = "bvc:resolumeTypography";
 const K_VERSE_BLOCK_ORDER = "bvc:verseBlockOrder";
 const K_CRUSADE_ENGLISH_CASE = "bvc:crusadeEnglishCase";
+const K_CRUSADE_LANGUAGES = "bvc:crusadeLanguages";
 const K_HINDI_SOURCE = "bvc:hindiSourceId";
 const K_ENGLISH_SQLITE_VERSION = "bvc:englishSqliteVersionId";
 const K_BG_DATA_URL = "bvc:bgDataUrl";
@@ -76,6 +81,7 @@ export type PersistedState = {
   resolumeTypography: TypographySpec;
   verseBlockOrder: VerseBlockOrder;
   crusadeEnglishCase: CrusadeEnglishCase;
+  crusadeLanguages: CrusadeLanguages;
   hindiSourceId: HindiSourceId;
   englishSqliteVersionId: EnglishSqliteVersionId;
   backgrounds: BackgroundSlots;
@@ -112,6 +118,7 @@ export function normalizePersisted(raw: {
   resolumeTypography?: unknown;
   verseBlockOrder?: unknown;
   crusadeEnglishCase?: unknown;
+  crusadeLanguages?: unknown;
   hindiSourceId?: unknown;
   englishSqliteVersionId?: unknown;
   backgrounds?: unknown;
@@ -164,6 +171,10 @@ export function normalizePersisted(raw: {
     raw.crusadeEnglishCase != null
       ? normalizeCrusadeEnglishCase(raw.crusadeEnglishCase)
       : undefined;
+  const crusadeLanguages =
+    raw.crusadeLanguages != null
+      ? normalizeCrusadeLanguages(raw.crusadeLanguages)
+      : undefined;
   const backgrounds = normalizeBackgroundSlots(raw.backgrounds);
   const liveOutputPageId = normalizeLiveOutputPageId(raw.liveOutputPageId);
   const savedSections =
@@ -183,6 +194,7 @@ export function normalizePersisted(raw: {
     resolumeTypography: resolumeTypography ?? undefined,
     verseBlockOrder,
     crusadeEnglishCase,
+    crusadeLanguages,
     hindiSourceId,
     englishSqliteVersionId,
     backgrounds,
@@ -304,6 +316,7 @@ export function loadPersisted(): Partial<PersistedState> {
     ) as TypographySpec | null;
     const verseBlockOrderRaw = localStorage.getItem(K_VERSE_BLOCK_ORDER);
     const crusadeEnglishCaseRaw = localStorage.getItem(K_CRUSADE_ENGLISH_CASE);
+    const crusadeLanguagesRaw = localStorage.getItem(K_CRUSADE_LANGUAGES);
     const hindiSourceRaw = localStorage.getItem(K_HINDI_SOURCE);
     const liveOutputPageIdRaw = localStorage.getItem(K_LIVE_OUTPUT_PAGE_ID);
     const savedSectionsRaw = JSON.parse(
@@ -325,6 +338,8 @@ export function loadPersisted(): Partial<PersistedState> {
           : undefined,
       crusadeEnglishCase:
         crusadeEnglishCaseRaw != null ? crusadeEnglishCaseRaw : undefined,
+      crusadeLanguages:
+        crusadeLanguagesRaw != null ? crusadeLanguagesRaw : undefined,
       hindiSourceId: hindiSourceRaw,
       backgrounds: normalizeBackgroundSlots({ selectedIndex: meta.selectedIndex }),
       liveOutputPageId: liveOutputPageIdRaw,
@@ -346,6 +361,7 @@ export function savePersistedLocal(state: PersistedState): void {
   localStorage.setItem(K_RESOLUME_TYPO, JSON.stringify(state.resolumeTypography));
   localStorage.setItem(K_VERSE_BLOCK_ORDER, JSON.stringify(state.verseBlockOrder));
   localStorage.setItem(K_CRUSADE_ENGLISH_CASE, state.crusadeEnglishCase);
+  localStorage.setItem(K_CRUSADE_LANGUAGES, state.crusadeLanguages);
   localStorage.setItem(K_HINDI_SOURCE, state.hindiSourceId);
   localStorage.setItem(
     K_ENGLISH_SQLITE_VERSION,

@@ -17,6 +17,10 @@ import {
   DEFAULT_CRUSADE_ENGLISH_CASE,
   type CrusadeEnglishCase,
 } from "../lib/crusadeEnglishCase";
+import {
+  DEFAULT_CRUSADE_LANGUAGES,
+  type CrusadeLanguages,
+} from "../lib/crusadeLanguages";
 import { DEFAULT_VERSE_BLOCK_ORDER, type PersistedState } from "../lib/storage";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 
@@ -29,6 +33,7 @@ type PersistedDesign = Partial<
     | "resolumeTypography"
     | "verseBlockOrder"
     | "crusadeEnglishCase"
+    | "crusadeLanguages"
   >
 >;
 
@@ -52,6 +57,9 @@ export function useCardDesign(persisted: PersistedDesign) {
     useState<CrusadeEnglishCase>(
       () => persisted.crusadeEnglishCase ?? DEFAULT_CRUSADE_ENGLISH_CASE,
     );
+  const [crusadeLanguages, setCrusadeLanguages] = useState<CrusadeLanguages>(
+    () => persisted.crusadeLanguages ?? DEFAULT_CRUSADE_LANGUAGES,
+  );
 
   const updateCardLayout = useCallback(
     (fn: (prev: LayoutSpec) => LayoutSpec) => {
@@ -174,6 +182,8 @@ export function useCardDesign(persisted: PersistedDesign) {
     setVerseBlockOrder,
     crusadeEnglishCase,
     setCrusadeEnglishCase,
+    crusadeLanguages,
+    setCrusadeLanguages,
     updateCardLayout,
     updateTypography,
     updateResolumeLayout,
