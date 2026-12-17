@@ -21,7 +21,6 @@ import {
   CRUSADE_LINE_HEIGHT_EN,
   CRUSADE_LINE_HEIGHT_HI,
   CRUSADE_SIDE_MARGIN_PX,
-  CRUSADE_TITLE_TOP_PX,
   crusadeContentWidth,
   crusadeMaxContentBottom,
 } from "./crusadeResolumeLayout";
@@ -44,6 +43,9 @@ export const DECLARATION_SERVICE_MIN_FONT_PX = 60;
 export const DECLARATION_CRUSADE_FONT_PX = 60;
 export const DECLARATION_CRUSADE_MIN_FONT_PX = 44;
 
+/** Empty space above the first declaration block on every card. */
+export const DECLARATION_TOP_PX = 130;
+
 export function declarationMode(order: VerseBlockOrder): DeclarationMode {
   return order === "crusade" ? "crusade" : "service";
 }
@@ -55,7 +57,7 @@ export function declarationBox(
   mode: DeclarationMode,
 ): Rect {
   if (variant === "resolume" && mode === "crusade") {
-    const top = CRUSADE_TITLE_TOP_PX;
+    const top = DECLARATION_TOP_PX;
     return {
       x: CRUSADE_SIDE_MARGIN_PX,
       y: top,
@@ -63,7 +65,7 @@ export function declarationBox(
       height: Math.max(80, crusadeMaxContentBottom(layout) - top),
     };
   }
-  const top = layout.titleHi.y;
+  const top = DECLARATION_TOP_PX;
   const bottom = layout.bodyEn.y + layout.bodyEn.height;
   return {
     x: layout.bodyHi.x,
@@ -73,11 +75,9 @@ export function declarationBox(
   };
 }
 
-export function declarationVerticalAlign(
-  variant: DeclarationVariant,
-  mode: DeclarationMode,
-): CSSProperties["justifyContent"] {
-  return variant === "resolume" && mode === "service" ? "center" : "flex-start";
+/** Blocks start at the top of the text area. */
+export function declarationVerticalAlign(): CSSProperties["justifyContent"] {
+  return "flex-start";
 }
 
 export function declarationMaxFontPx(
@@ -106,19 +106,31 @@ export function declarationLineHeights(
   return { hi: typography.lineHeightHi, en: typography.lineHeightEn };
 }
 
-export function declarationAlign(
-  variant: DeclarationVariant,
-  mode: DeclarationMode,
-  typography: TypographySpec,
-): "left" | "center" | "right" {
-  if (variant === "resolume" && mode === "crusade") return "center";
-  return typography.textAlign === "justify" ? "center" : typography.textAlign;
+/** Every block, including the closing one, is left-aligned. */
+export function declarationAlign(_closing?: boolean): "left" {
+  return "left";
 }
 
 export function declarationGaps(fontPx: number): { line: number; group: number } {
   return {
-    line: Math.max(4, Math.round(fontPx * 0.16)),
-    group: Math.max(10, Math.round(fontPx * 0.55)),
+    line: Math.max(8, Math.round(fontPx * 0.3)),
+    group: Math.max(16, Math.round(fontPx * 0.5)),
+  };
+}
+
+/** Bordered block around one sentence (Hindi + English lines). */
+export function declarationBlockStyle(fontPx: number): CSSProperties {
+  const gaps = declarationGaps(fontPx);
+  return {
+    display: "flex",
+    flexDirection: "column",
+    boxSizing: "border-box",
+    width: "100%",
+    gap: `${gaps.line}px`,
+    padding: `${Math.round(fontPx * 0.3)}px ${Math.round(fontPx * 0.45)}px`,
+    border: "2px solid rgba(255, 255, 255, 0.45)",
+    borderRadius: `${Math.round(fontPx * 0.3)}px`,
+    background: "rgba(0, 0, 0, 0.28)",
   };
 }
 
@@ -227,16 +239,12 @@ function measureStackHeight(
     input.mode,
     input.typography,
   );
-  const align = declarationAlign(input.variant, input.mode, input.typography);
+  const align = declarationAlign(input.closing);
   const scripts = declarationScripts(input.languages);
 
   for (const sentence of input.sentences) {
     const group = document.createElement("div");
-    Object.assign(group.style, {
-      display: "flex",
-      flexDirection: "column",
-      gap: `${gaps.line}px`,
-    });
+    Object.assign(group.style, declarationBlockStyle(fontPx));
     for (const script of scripts) {
       const text = sentence[script].trim();
       if (!text) continue;
