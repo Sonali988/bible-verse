@@ -142,7 +142,7 @@ export function DeclarationTopicModal({ open, topic, onClose, onSave }: Props) {
             <textarea
               className="declaration-topic-modal__textarea"
               value={textEn}
-              rows={9}
+              rows={16}
               placeholder={"1. I declare that …  (Psalm 1:3)\n2. …"}
               onChange={(e) => setTextEn(e.target.value)}
             />
@@ -155,7 +155,7 @@ export function DeclarationTopicModal({ open, topic, onClose, onSave }: Props) {
               className="declaration-topic-modal__textarea"
               lang="hi"
               value={textHi}
-              rows={9}
+              rows={16}
               placeholder={"1. मैं घोषणा करता हूँ …  (भजन संहिता 1:3)\n2. …"}
               onChange={(e) => setTextHi(e.target.value)}
             />

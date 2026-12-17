@@ -2248,10 +2248,14 @@ h2 {
   gap: 0.5rem;
 }
 
-.declaration-topic-modal {
-  width: min(100%, 44rem);
-  max-height: 92vh;
+.modal.declaration-topic-modal {
+  width: min(96vw, 80rem);
+  max-height: 94vh;
   overflow-y: auto;
+}
+
+.declaration-topic-modal .declaration-topic-modal__textarea {
+  min-height: 42vh;
 }
 
 .declaration-topic-modal__field {

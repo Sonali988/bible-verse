@@ -9,6 +9,7 @@ import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import { activeCardLanguages, type CrusadeLanguages } from "../lib/crusadeLanguages";
 import {
   declarationAlign,
+  declarationBlockStyle,
   declarationBox,
   declarationGaps,
   declarationLineHeights,
@@ -67,11 +68,10 @@ export function DeclarationCard({
   const scripts = declarationScripts(languages);
   const box = declarationBox(layout, variant, mode);
   const lineHeights = declarationLineHeights(variant, mode, typography);
-  const align = declarationAlign(variant, mode, typography);
+  const align = declarationAlign(declaration?.closing);
   const englishCase = variant === "live" ? "sentence" : crusadeEnglishCase;
-  const gaps = declarationGaps(
-    Math.max(typography.bodyFontPxHi, typography.bodyFontPxEn),
-  );
+  const blockFontPx = Math.max(typography.bodyFontPxHi, typography.bodyFontPxEn);
+  const gaps = declarationGaps(blockFontPx);
   const hasRasterBg = Boolean(backgroundDataUrl?.trim());
   const crusadeStrip = variant === "resolume" && mode === "crusade";
 
@@ -135,7 +135,7 @@ export function DeclarationCard({
           zIndex: 1,
           display: "flex",
           flexDirection: "column",
-          justifyContent: declarationVerticalAlign(variant, mode),
+          justifyContent: declarationVerticalAlign(),
           gap: gaps.group,
           overflow: "hidden",
           boxSizing: "border-box",
@@ -148,7 +148,7 @@ export function DeclarationCard({
             <div
               key={index}
               className="declaration-sentence"
-              style={{ display: "flex", flexDirection: "column", gap: gaps.line }}
+              style={declarationBlockStyle(blockFontPx)}
             >
               {lines.map((script) => (
                 <div
