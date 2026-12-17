@@ -23,6 +23,14 @@ export function normalizeCrusadeLanguages(raw: unknown): CrusadeLanguages {
   return DEFAULT_CRUSADE_LANGUAGES;
 }
 
+/** Language stack shown on cards: Crusade mode keeps its own value, Service mode mirrors the verse order. */
+export function activeCardLanguages(
+  order: VerseBlockOrder,
+  crusadeLanguages: CrusadeLanguages,
+): CrusadeLanguages {
+  return order === "crusade" ? crusadeLanguages : order;
+}
+
 export function crusadeShowsEnglish(languages: CrusadeLanguages): boolean {
   return languages !== "hi-only";
 }

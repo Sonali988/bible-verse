@@ -47,9 +47,11 @@ import {
   saveBackgroundImagesToIdb,
 } from "./backgroundImageStore";
 import { normalizeSavedSections, type SavedSection } from "./savedSections";
+import { normalizeDeclarationTopics, type DeclarationTopic } from "./declarations";
 
 const K_PAGES = "bvc:pages";
 const K_SAVED_SECTIONS = "bvc:savedSections";
+const K_DECLARATION_TOPICS = "bvc:declarationTopics";
 const K_CARD_LAYOUT = "bvc:cardLayout";
 const K_RESOLUME_LAYOUT = "bvc:resolumeLayout";
 const K_TYPO = "bvc:typography";
@@ -75,6 +77,8 @@ export type PersistedState = {
   pages: VersePage[];
   /** Verse cards parked for future services (not in the live queue until copied in). */
   savedSections: SavedSection[];
+  /** Declarations stored topic-wise for future services. */
+  declarationTopics: DeclarationTopic[];
   cardLayout: LayoutSpec;
   resolumeLayout: LayoutSpec;
   typography: TypographySpec;
@@ -124,6 +128,7 @@ export function normalizePersisted(raw: {
   backgrounds?: unknown;
   liveOutputPageId?: unknown;
   savedSections?: unknown;
+  declarationTopics?: unknown;
 }): Partial<PersistedState> {
   const pagesRaw = raw.pages as VersePage[] | null | undefined;
   const englishSqliteVersionId =
@@ -185,9 +190,14 @@ export function normalizePersisted(raw: {
           legacyHiLabel,
         )
       : undefined;
+  const declarationTopics =
+    raw.declarationTopics !== undefined
+      ? normalizeDeclarationTopics(raw.declarationTopics)
+      : undefined;
   return {
     pages: pages ?? undefined,
     savedSections,
+    declarationTopics,
     cardLayout,
     resolumeLayout,
     typography: typography ?? undefined,
@@ -322,11 +332,15 @@ export function loadPersisted(): Partial<PersistedState> {
     const savedSectionsRaw = JSON.parse(
       localStorage.getItem(K_SAVED_SECTIONS) ?? "null",
     );
+    const declarationTopicsRaw = JSON.parse(
+      localStorage.getItem(K_DECLARATION_TOPICS) ?? "null",
+    );
     const meta = loadBackgroundSlotsMeta();
 
     return normalizePersisted({
       pages: pagesRaw,
       savedSections: savedSectionsRaw,
+      declarationTopics: declarationTopicsRaw ?? undefined,
       englishSqliteVersionId: englishSqliteVersionRaw,
       cardLayout: cardLayoutRaw,
       resolumeLayout: resolumeLayoutRaw,
@@ -354,6 +368,10 @@ export function savePersistedLocal(state: PersistedState): void {
   localStorage.setItem(
     K_SAVED_SECTIONS,
     JSON.stringify(state.savedSections ?? []),
+  );
+  localStorage.setItem(
+    K_DECLARATION_TOPICS,
+    JSON.stringify(state.declarationTopics ?? []),
   );
   localStorage.setItem(K_CARD_LAYOUT, JSON.stringify(state.cardLayout));
   localStorage.setItem(K_RESOLUME_LAYOUT, JSON.stringify(state.resolumeLayout));

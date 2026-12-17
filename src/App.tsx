@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CrusadeEnglishCase } from "./lib/crusadeEnglishCase";
 import type { CrusadeLanguages } from "./lib/crusadeLanguages";
+import {
+  createDeclarationTopic,
+  type DeclarationTopic,
+} from "./lib/declarations";
 import { refitPagesBodyFonts } from "./lib/fitVerseBodyFont";
 import type { VerseBlockOrder } from "./lib/verseBlockOrder";
 import type { AppBootstrapData } from "./AppBootstrap";
@@ -50,6 +54,9 @@ export default function App({
   );
   const [liveOutputPageId, setLiveOutputPageId] = useState<string | null>(
     () => persisted.liveOutputPageId ?? loadLiveOutputPageId(),
+  );
+  const [declarationTopics, setDeclarationTopics] = useState<DeclarationTopic[]>(
+    () => persisted.declarationTopics ?? [],
   );
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bibleSourcesRequest, setBibleSourcesRequest] = useState(0);
@@ -179,6 +186,7 @@ export default function App({
     (): PersistedState => ({
       pages: queue.pages,
       savedSections: queue.savedSections,
+      declarationTopics,
       cardLayout: design.cardLayout,
       typography: design.typography,
       resolumeLayout: design.resolumeLayout,
@@ -191,7 +199,7 @@ export default function App({
       backgrounds,
       liveOutputPageId,
     }),
-    [queue.pages, queue.savedSections, design.cardLayout, design.typography, design.resolumeLayout, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, design.crusadeLanguages, bible.hindiSourceId, bible.englishVersionId, backgrounds, liveOutputPageId],
+    [queue.pages, queue.savedSections, declarationTopics, design.cardLayout, design.typography, design.resolumeLayout, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, design.crusadeLanguages, bible.hindiSourceId, bible.englishVersionId, backgrounds, liveOutputPageId],
   );
 
   const { sharedSaveState, bgSaveWarning, setBgSaveWarning } = useAppPersistence(
@@ -337,6 +345,27 @@ export default function App({
           onMoveSavedToQueue={queue.movePageFromSectionToQueue}
           onCopyAllSavedToQueue={queue.copyAllFromSectionToQueue}
           onRemoveFromSavedSection={queue.removePageFromSection}
+          declarationTopics={declarationTopics}
+          onCreateDeclarationTopic={(draft) =>
+            setDeclarationTopics((prev) => [...prev, createDeclarationTopic(draft)])
+          }
+          onUpdateDeclarationTopic={(topicId, draft) =>
+            setDeclarationTopics((prev) =>
+              prev.map((t) =>
+                t.id === topicId
+                  ? {
+                      ...t,
+                      ...draft,
+                      name: draft.name.trim().slice(0, 120) || "Declarations",
+                    }
+                  : t,
+              ),
+            )
+          }
+          onDeleteDeclarationTopic={(topicId) =>
+            setDeclarationTopics((prev) => prev.filter((t) => t.id !== topicId))
+          }
+          onAddDeclarationToQueue={queue.addDeclarationCards}
         />
 
         <div className={editRailOpen ? "app-content app-content--edit-open" : "app-content"}>

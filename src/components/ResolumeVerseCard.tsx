@@ -25,6 +25,7 @@ import {
   type VerseBlockOrder,
 } from "../lib/verseBlockOrder";
 import { ResolumeCrusadeVerseCard } from "./ResolumeCrusadeVerseCard";
+import { DeclarationCard } from "./DeclarationCard";
 import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
 import {
   absoluteTextBox,
@@ -90,6 +91,21 @@ export function ResolumeVerseCard({
   useLayoutEffect(() => {
     setBgLoadFailed(false);
   }, [backgroundDataUrl]);
+
+  if (page.declaration) {
+    return (
+      <DeclarationCard
+        layout={layout}
+        typography={typography}
+        page={page}
+        backgroundDataUrl={backgroundDataUrl}
+        variant="resolume"
+        verseBlockOrder={verseBlockOrder}
+        crusadeLanguages={crusadeLanguages}
+        crusadeEnglishCase={crusadeEnglishCase}
+      />
+    );
+  }
 
   if (isCrusadeOrder(verseBlockOrder)) {
     return (

@@ -53,6 +53,10 @@ export function exportPngFileName(
   useBookAbbrev = false,
   crusadeLanguages: CrusadeLanguages = "en-first",
 ): string {
+  if (page.declaration) {
+    const stem = `dec-${page.ref.verse}`;
+    return includeVariant ? `${stem}-${variant}.png` : `${stem}.png`;
+  }
   const englishLabel = page.versionLabelEn ?? fallbackEnglishLabel;
   const hindiLabel = page.versionLabelHi ?? fallbackHindiLabel;
   const versions = versionFileSuffix(

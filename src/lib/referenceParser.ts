@@ -1,5 +1,6 @@
 import { STANDARD_BOOKS, bookAbbrevById, hindiBookNameById } from "../bible/books";
 import type { VerseRef } from "../bible/types";
+import { DECLARATION_BOOK_ID } from "./declarations";
 
 /** Migrates legacy `verseStart` / `verseEnd` persisted refs to a single verse. */
 export function normalizeVerseRef(raw: unknown): VerseRef | null {
@@ -16,12 +17,19 @@ function bookDisplayName(bookId: string): string {
   return STANDARD_BOOKS.find((b) => b.id === bookId)?.name ?? `Book ${bookId}`;
 }
 
+/** Declaration cards use a placeholder ref labelled `dec-N`. */
+export function isDeclarationRef(ref: VerseRef): boolean {
+  return ref.bookId === DECLARATION_BOOK_ID;
+}
+
 export function formatReference(ref: VerseRef): string {
+  if (isDeclarationRef(ref)) return `dec-${ref.verse}`;
   return `${bookDisplayName(ref.bookId)} ${ref.chapter}:${ref.verse}`;
 }
 
 /** e.g. `Gen 1:1`, `1Cor 13:4`. */
 export function formatReferenceAbbrev(ref: VerseRef): string {
+  if (isDeclarationRef(ref)) return `dec-${ref.verse}`;
   return `${bookAbbrevById(ref.bookId)} ${ref.chapter}:${ref.verse}`;
 }
 

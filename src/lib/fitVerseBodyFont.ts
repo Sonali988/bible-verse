@@ -6,6 +6,7 @@ import {
   type VersePage,
 } from "../bible/types";
 import { computeCrusadeResolumeSizes } from "./crusadeResolumeLayout";
+import { declarationFontOverrides } from "./declarationLayout";
 import {
   crusadeEnglishBodyTransform,
   type CrusadeEnglishCase,
@@ -192,7 +193,7 @@ export function fitVerseBodyFontPx(input: FitVerseBodyFontInput): number {
 
 /** Per-page body font overrides for one layout + typography preset. */
 export function computeAutoFitBodyFontOverrides(
-  page: Pick<VersePage, "textEn" | "textHi">,
+  page: Pick<VersePage, "textEn" | "textHi" | "declaration">,
   layout: LayoutSpec,
   typography: TypographySpec,
   verseBlockOrder: VerseBlockOrder,
@@ -200,6 +201,18 @@ export function computeAutoFitBodyFontOverrides(
   crusadeEnglishCase: CrusadeEnglishCase = "all-caps",
   crusadeLanguages: CrusadeLanguages = "en-first",
 ): Pick<PageTypographyOverrides, "bodyFontPxHi" | "bodyFontPxEn"> {
+  if (page.declaration) {
+    return declarationFontOverrides(
+      page.declaration,
+      layout,
+      typography,
+      cardVariant,
+      verseBlockOrder,
+      crusadeEnglishCase,
+      crusadeLanguages,
+    );
+  }
+
   if (verseBlockOrder === "crusade" && cardVariant === "resolume") {
     const sizes = computeCrusadeResolumeSizes(
       page,

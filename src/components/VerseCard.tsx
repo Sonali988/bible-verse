@@ -17,6 +17,7 @@ import {
   type VerseBlockOrder,
 } from "../lib/verseBlockOrder";
 import type { CrusadeLanguages } from "../lib/crusadeLanguages";
+import { DeclarationCard } from "./DeclarationCard";
 import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { highlightSegments } from "../lib/highlightSegments";
@@ -87,6 +88,21 @@ export function VerseCard({
   useLayoutEffect(() => {
     setBgLoadFailed(false);
   }, [backgroundDataUrl]);
+
+  if (page.declaration) {
+    return (
+      <DeclarationCard
+        layout={layout}
+        typography={typography}
+        page={page}
+        backgroundDataUrl={backgroundDataUrl}
+        variant="live"
+        verseBlockOrder={verseBlockOrder}
+        crusadeLanguages={crusadeLanguages}
+        crusadeEnglishCase="sentence"
+      />
+    );
+  }
 
   const hasRasterBg = Boolean(backgroundDataUrl?.trim());
 

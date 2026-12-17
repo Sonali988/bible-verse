@@ -64,6 +64,7 @@ function toPersistedState(
     backgrounds: partial.backgrounds ?? defaultBackgroundSlots(),
     liveOutputPageId,
     savedSections: partial.savedSections ?? [],
+    declarationTopics: partial.declarationTopics ?? [],
   };
 }
 
