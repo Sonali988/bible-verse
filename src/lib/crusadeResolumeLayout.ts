@@ -12,16 +12,18 @@ import {
 } from "./crusadeLanguages";
 import { verseBodyEdgePadding } from "./verseBoxStyle";
 
-/** LED crusade strip — upper portion of frame, centered (reference graphics). */
+/** Max bottom for declaration stacks (upper LED band). */
 export const CRUSADE_CONTENT_MAX_HEIGHT_RATIO = 0.42;
+/** Verse bodies below the title may extend toward the frame bottom. */
+export const CRUSADE_VERSE_BOTTOM_MARGIN_PX = 48;
 export const CRUSADE_SIDE_MARGIN_PX = 120;
-export const CRUSADE_TITLE_TOP_PX = 145;
+export const CRUSADE_TITLE_TOP_PX = 410;
 export const CRUSADE_TITLE_FONT_PX = 50;
 export const CRUSADE_TITLE_HEIGHT_PX = 88;
 export const CRUSADE_BLOCK_GAP_PX = 14;
 
-export const CRUSADE_DEFAULT_BODY_FONT_EN = 42;
-export const CRUSADE_DEFAULT_BODY_FONT_HI = 46;
+export const CRUSADE_DEFAULT_BODY_FONT_EN = 46;
+export const CRUSADE_DEFAULT_BODY_FONT_HI = 50;
 export const CRUSADE_LINE_HEIGHT_EN = 1.14;
 export const CRUSADE_LINE_HEIGHT_HI = 1.22;
 
@@ -176,12 +178,19 @@ export function crusadeMaxContentBottom(layout: LayoutSpec): number {
   return Math.round(layout.height * CRUSADE_CONTENT_MAX_HEIGHT_RATIO);
 }
 
+function crusadeVerseStackBottom(layout: LayoutSpec): number {
+  return Math.max(
+    crusadeStackTop() + 80,
+    layout.height - CRUSADE_VERSE_BOTTOM_MARGIN_PX,
+  );
+}
+
 function crusadeStackTop(): number {
   return CRUSADE_TITLE_TOP_PX + CRUSADE_TITLE_HEIGHT_PX + CRUSADE_BLOCK_GAP_PX;
 }
 
 function crusadeMaxStackHeight(layout: LayoutSpec): number {
-  return Math.max(80, crusadeMaxContentBottom(layout) - crusadeStackTop());
+  return Math.max(80, crusadeVerseStackBottom(layout) - crusadeStackTop());
 }
 
 function fitCrusadeStack(
