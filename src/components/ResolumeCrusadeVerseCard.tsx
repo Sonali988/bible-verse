@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useMemo, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   DEFAULT_CARD_BACKGROUND_COLOR,
   type LayoutSpec,
@@ -19,9 +19,6 @@ import {
   crusadeBodyPaddingStyle,
   crusadeResolumeRects,
   crusadeSizesFromTypography,
-  CRUSADE_LINE_HEIGHT_EN,
-  CRUSADE_LINE_HEIGHT_HI,
-  CRUSADE_TITLE_FONT_PX,
 } from "../lib/crusadeResolumeLayout";
 import { highlightSegments } from "../lib/highlightSegments";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
@@ -37,6 +34,20 @@ export type ResolumeCrusadeVerseCardProps = {
   crusadeEnglishCase: CrusadeEnglishCase;
   crusadeLanguages?: CrusadeLanguages;
 };
+
+function titleFlexJustify(
+  align: TypographySpec["titleTextAlign"],
+): CSSProperties["justifyContent"] {
+  if (align === "right") return "flex-end";
+  if (align === "center") return "center";
+  return "flex-start";
+}
+
+function crusadeBodyTextAlign(
+  align: TypographySpec["textAlign"],
+): CSSProperties["textAlign"] {
+  return align === "justify" ? "center" : align;
+}
 
 export function ResolumeCrusadeVerseCard({
   layout,
@@ -79,8 +90,9 @@ export function ResolumeCrusadeVerseCard({
     [layout, sizes, crusadeLanguages],
   );
 
-  const titleFontEn = CRUSADE_TITLE_FONT_PX;
-  const titleFontHi = CRUSADE_TITLE_FONT_PX;
+  const titleFontEn = typography.titleFontPxEn;
+  const titleFontHi = typography.titleFontPxHi;
+  const bodyTextAlign = crusadeBodyTextAlign(typography.textAlign);
 
   const titleParts = useMemo(() => {
     type Part = {
@@ -189,12 +201,12 @@ export function ResolumeCrusadeVerseCard({
             ...absoluteTextBox(rects.title),
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: titleFlexJustify(typography.titleTextAlign),
             flexWrap: "nowrap",
             gap: 0,
             fontWeight: 700,
             color: typography.titleColor,
-            textAlign: "center",
+            textAlign: typography.titleTextAlign,
             overflow: "hidden",
           }}
         >
@@ -244,8 +256,8 @@ export function ResolumeCrusadeVerseCard({
                   ...crusadeBodyPaddingStyle(sizes.bodyFontPxEn, "en"),
                   fontFamily: typography.fontFamilyEn,
                   fontSize: sizes.bodyFontPxEn,
-                  lineHeight: CRUSADE_LINE_HEIGHT_EN,
-                  textAlign: "center",
+                  lineHeight: typography.lineHeightEn,
+                  textAlign: bodyTextAlign,
                   textTransform: enTextTransform,
                   wordBreak: "normal",
                   overflowWrap: "normal",
@@ -273,8 +285,8 @@ export function ResolumeCrusadeVerseCard({
                   ...crusadeBodyPaddingStyle(sizes.bodyFontPxHi, "hi"),
                   fontFamily: typography.fontFamilyHi,
                   fontSize: sizes.bodyFontPxHi,
-                  lineHeight: CRUSADE_LINE_HEIGHT_HI,
-                  textAlign: "center",
+                  lineHeight: typography.lineHeightHi,
+                  textAlign: bodyTextAlign,
                   wordBreak: "normal",
                   overflowWrap: "normal",
                   hyphens: "none",

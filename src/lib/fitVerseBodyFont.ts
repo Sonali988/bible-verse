@@ -1,11 +1,12 @@
 import {
   MAX_VERSE_BODY_FONT_PX,
+  mergePageTypography,
   type LayoutSpec,
   type PageTypographyOverrides,
   type TypographySpec,
   type VersePage,
 } from "../bible/types";
-import { computeCrusadeResolumeSizes } from "./crusadeResolumeLayout";
+import { crusadeSizesMaxFit } from "./crusadeResolumeLayout";
 import { declarationFontOverrides } from "./declarationLayout";
 import {
   crusadeEnglishBodyTransform,
@@ -214,7 +215,7 @@ export function computeAutoFitBodyFontOverrides(
   }
 
   if (verseBlockOrder === "crusade" && cardVariant === "resolume") {
-    const sizes = computeCrusadeResolumeSizes(
+    const sizes = crusadeSizesMaxFit(
       page,
       layout,
       typography,
@@ -311,7 +312,7 @@ export function refitPagesBodyFonts(
     typographySizes: computeAutoFitBodyFontOverrides(
       page,
       cardLayout,
-      typography,
+      mergePageTypography(typography, page, "typographySizes"),
       verseBlockOrder,
       "live",
       crusadeEnglishCase,
@@ -320,7 +321,7 @@ export function refitPagesBodyFonts(
     resolumeTypographySizes: computeAutoFitBodyFontOverrides(
       page,
       resolumeLayout,
-      resolumeTypography,
+      mergePageTypography(resolumeTypography, page, "resolumeTypographySizes"),
       verseBlockOrder,
       "resolume",
       crusadeEnglishCase,

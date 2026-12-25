@@ -469,10 +469,38 @@ export default function App({
               onModeChange={onCardModeChange}
               onCrusadeEnglishCaseChange={onCrusadeEnglishCaseChange}
               onCrusadeLanguagesChange={onCrusadeLanguagesChange}
-              onUpdateCardLayout={design.updateCardLayout}
-              onUpdateTypography={design.updateTypography}
-              onUpdateResolumeLayout={design.updateResolumeLayout}
-              onUpdateResolumeTypography={design.updateResolumeTypography}
+              onUpdateCardLayout={(fn) => {
+                design.updateCardLayout(fn);
+                refitQueueFonts(
+                  design.verseBlockOrder,
+                  design.crusadeEnglishCase,
+                  design.crusadeLanguages,
+                );
+              }}
+              onUpdateTypography={(fn) => {
+                design.updateTypography(fn);
+                refitQueueFonts(
+                  design.verseBlockOrder,
+                  design.crusadeEnglishCase,
+                  design.crusadeLanguages,
+                );
+              }}
+              onUpdateResolumeLayout={(fn) => {
+                design.updateResolumeLayout(fn);
+                refitQueueFonts(
+                  design.verseBlockOrder,
+                  design.crusadeEnglishCase,
+                  design.crusadeLanguages,
+                );
+              }}
+              onUpdateResolumeTypography={(fn) => {
+                design.updateResolumeTypography(fn);
+                refitQueueFonts(
+                  design.verseBlockOrder,
+                  design.crusadeEnglishCase,
+                  design.crusadeLanguages,
+                );
+              }}
               onResetCardDesign={() => design.resetCardDesign(queue.setPages)}
               onResetResolumeDesign={() => design.resetResolumeDesign(queue.setPages)}
               onClose={() => setEditRailOpen(false)}
