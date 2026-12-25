@@ -15,7 +15,8 @@ import { verseBodyEdgePadding } from "./verseBoxStyle";
 /** LED crusade strip — upper portion of frame, centered (reference graphics). */
 export const CRUSADE_CONTENT_MAX_HEIGHT_RATIO = 0.42;
 export const CRUSADE_SIDE_MARGIN_PX = 120;
-export const CRUSADE_TITLE_TOP_PX = 58;
+export const CRUSADE_TITLE_TOP_PX = 145;
+export const CRUSADE_TITLE_FONT_PX = 50;
 export const CRUSADE_TITLE_HEIGHT_PX = 88;
 export const CRUSADE_BLOCK_GAP_PX = 14;
 

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useState } from "react";
 import {
   DEFAULT_CARD_BACKGROUND_COLOR,
   type LayoutSpec,
@@ -21,6 +21,7 @@ import {
   crusadeSizesFromTypography,
   CRUSADE_LINE_HEIGHT_EN,
   CRUSADE_LINE_HEIGHT_HI,
+  CRUSADE_TITLE_FONT_PX,
 } from "../lib/crusadeResolumeLayout";
 import { highlightSegments } from "../lib/highlightSegments";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
@@ -78,8 +79,56 @@ export function ResolumeCrusadeVerseCard({
     [layout, sizes, crusadeLanguages],
   );
 
-  const titleFontEn = typography.titleFontPxEn;
-  const titleFontHi = typography.titleFontPxHi;
+  const titleFontEn = CRUSADE_TITLE_FONT_PX;
+  const titleFontHi = CRUSADE_TITLE_FONT_PX;
+
+  const titleParts = useMemo(() => {
+    type Part = {
+      key: "hi" | "en";
+      text: string;
+      fontFamily: string;
+      fontSize: number;
+    };
+    const parts: Part[] = [];
+    const addHi = () => {
+      if (showHi && hiTitle.trim()) {
+        parts.push({
+          key: "hi",
+          text: hiTitle,
+          fontFamily: typography.fontFamilyHi,
+          fontSize: titleFontHi,
+        });
+      }
+    };
+    const addEn = () => {
+      if (showEn && enTitle.trim()) {
+        parts.push({
+          key: "en",
+          text: enTitle,
+          fontFamily: typography.fontFamilyEn,
+          fontSize: titleFontEn,
+        });
+      }
+    };
+    if (hindiAbove) {
+      addHi();
+      addEn();
+    } else {
+      addEn();
+      addHi();
+    }
+    return parts;
+  }, [
+    showHi,
+    showEn,
+    hiTitle,
+    enTitle,
+    hindiAbove,
+    typography.fontFamilyHi,
+    typography.fontFamilyEn,
+    titleFontHi,
+    titleFontEn,
+  ]);
 
   return (
     <div
@@ -149,49 +198,29 @@ export function ResolumeCrusadeVerseCard({
             overflow: "hidden",
           }}
         >
-          {hindiAbove && showHi ? (
-            <span
-              lang="hi"
-              style={{
-                fontFamily: typography.fontFamilyHi,
-                fontSize: titleFontHi,
-                lineHeight: 1.25,
-              }}
-            >
-              {hiTitle}
-            </span>
-          ) : null}
-          {showEn && showHi ? (
-            <span
-              className="resolume-title-separator"
-              aria-hidden
-              style={{ fontSize: hindiAbove ? titleFontHi : titleFontEn }}
-            />
-          ) : null}
-          {showEn ? (
-            <span
-              style={{
-                fontFamily: typography.fontFamilyEn,
-                fontSize: titleFontEn,
-                lineHeight: 1.15,
-                textTransform: enTextTransform,
-              }}
-            >
-              {enTitle}
-            </span>
-          ) : null}
-          {!hindiAbove && showHi ? (
-            <span
-              lang="hi"
-              style={{
-                fontFamily: typography.fontFamilyHi,
-                fontSize: titleFontHi,
-                lineHeight: 1.25,
-              }}
-            >
-              {hiTitle}
-            </span>
-          ) : null}
+          {titleParts.map((part, index) => (
+            <Fragment key={part.key}>
+              {index > 0 ? (
+                <span
+                  className="resolume-title-separator"
+                  aria-hidden
+                  style={{ fontSize: titleParts[index - 1]!.fontSize }}
+                />
+              ) : null}
+              <span
+                lang={part.key === "hi" ? "hi" : undefined}
+                style={{
+                  fontFamily: part.fontFamily,
+                  fontSize: part.fontSize,
+                  lineHeight: part.key === "hi" ? 1.25 : 1.15,
+                  textTransform:
+                    part.key === "en" ? enTextTransform : undefined,
+                }}
+              >
+                {part.text}
+              </span>
+            </Fragment>
+          ))}
         </div>
 
         {(hindiAbove
