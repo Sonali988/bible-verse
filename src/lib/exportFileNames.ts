@@ -21,15 +21,11 @@ export function versionFileSuffix(
 ): string {
   const en = labelAbbrev(englishLabel);
   const hi = labelAbbrev(hindiLabel);
-  if (verseBlockOrder === "hi-only") return hi;
-  if (verseBlockOrder === "en-only") return en;
-  if (verseBlockOrder === "crusade") {
-    if (crusadeLanguages === "en-only") return `${en}-crusade`;
-    if (crusadeLanguages === "hi-only") return `${hi}-crusade`;
-    if (crusadeLanguages === "en-first") return `${en}-${hi}-crusade`;
-    return `${hi}-${en}-crusade`;
-  }
-  return verseBlockOrder === "en-first" ? `${en}-${hi}` : `${hi}-${en}`;
+  const stack =
+    verseBlockOrder === "crusade" ? crusadeLanguages : verseBlockOrder;
+  if (stack === "hi-only") return hi;
+  if (stack === "en-only") return en;
+  return stack === "en-first" ? `${en}-${hi}` : `${hi}-${en}`;
 }
 
 /** @deprecated Use {@link versionFileSuffix} — versions are now at the end of the name. */
