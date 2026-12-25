@@ -1,4 +1,10 @@
-import type { LayoutSpec, Rect, TypographySpec, VersePage } from "../bible/types";
+import {
+  MAX_VERSE_BODY_FONT_PX,
+  type LayoutSpec,
+  type Rect,
+  type TypographySpec,
+  type VersePage,
+} from "../bible/types";
 import {
   crusadeEnglishBodyTransform,
   type CrusadeEnglishCase,
@@ -193,6 +199,134 @@ function crusadeMaxStackHeight(layout: LayoutSpec): number {
   return Math.max(80, crusadeVerseStackBottom(layout) - crusadeStackTop());
 }
 
+const MIN_CRUSADE_BODY_FONT_PX = 6;
+
+function clampCrusadeBodyPx(px: number): number {
+  if (!Number.isFinite(px)) return MIN_CRUSADE_BODY_FONT_PX;
+  return Math.max(
+    MIN_CRUSADE_BODY_FONT_PX,
+    Math.min(MAX_VERSE_BODY_FONT_PX, Math.round(px)),
+  );
+}
+
+function crusadeStackMetrics(
+  page: Pick<VersePage, "textEn" | "textHi">,
+  layout: LayoutSpec,
+  typography: TypographySpec,
+  englishCase: CrusadeEnglishCase,
+  languages: CrusadeLanguages,
+  bodyFontPxEn: number,
+  bodyFontPxHi: number,
+): { enH: number; hiH: number; total: number } {
+  const showEn = crusadeShowsEnglish(languages);
+  const showHi = crusadeShowsHindi(languages);
+  const contentW = crusadeContentWidth(layout);
+  const enH =
+    !showEn || bodyFontPxEn <= 0
+      ? 0
+      : crusadeBodyBoxHeight(
+          page.textEn,
+          contentW,
+          bodyFontPxEn,
+          typography.lineHeightEn,
+          typography.fontFamilyEn,
+          "en",
+          englishCase,
+        );
+  const hiH =
+    !showHi || bodyFontPxHi <= 0
+      ? 0
+      : crusadeBodyBoxHeight(
+          page.textHi,
+          contentW,
+          bodyFontPxHi,
+          typography.lineHeightHi,
+          typography.fontFamilyHi,
+          "hi",
+          englishCase,
+        );
+  const gap = enH > 0 && hiH > 0 ? CRUSADE_BLOCK_GAP_PX : 0;
+  return { enH, hiH, total: enH + gap + hiH };
+}
+
+/** Respect merged typography (EN/HI independent); shrink only if the stack overflows. */
+function fitCrusadeStackToTypographyTargets(
+  page: Pick<VersePage, "textEn" | "textHi">,
+  layout: LayoutSpec,
+  typography: TypographySpec,
+  englishCase: CrusadeEnglishCase,
+  languages: CrusadeLanguages = "en-first",
+): CrusadeResolumeSizes {
+  const showEn = crusadeShowsEnglish(languages);
+  const showHi = crusadeShowsHindi(languages);
+  let bodyFontPxEn = showEn ? clampCrusadeBodyPx(typography.bodyFontPxEn) : 0;
+  let bodyFontPxHi = showHi ? clampCrusadeBodyPx(typography.bodyFontPxHi) : 0;
+
+  const maxStackHeight = crusadeMaxStackHeight(layout);
+  let metrics = crusadeStackMetrics(
+    page,
+    layout,
+    typography,
+    englishCase,
+    languages,
+    bodyFontPxEn,
+    bodyFontPxHi,
+  );
+
+  if (metrics.total > maxStackHeight && metrics.total > 0) {
+    let lo = MIN_CRUSADE_BODY_FONT_PX / Math.max(bodyFontPxEn, bodyFontPxHi, 1);
+    let hi = 1;
+    let shrink = lo;
+    while (hi - lo > 0.012) {
+      const mid = (lo + hi) / 2;
+      const fe = showEn
+        ? clampCrusadeBodyPx(bodyFontPxEn * mid)
+        : 0;
+      const fh = showHi
+        ? clampCrusadeBodyPx(bodyFontPxHi * mid)
+        : 0;
+      const trial = crusadeStackMetrics(
+        page,
+        layout,
+        typography,
+        englishCase,
+        languages,
+        fe,
+        fh,
+      );
+      if (trial.total <= maxStackHeight) {
+        shrink = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    bodyFontPxEn = showEn
+      ? clampCrusadeBodyPx(bodyFontPxEn * shrink)
+      : 0;
+    bodyFontPxHi = showHi
+      ? clampCrusadeBodyPx(bodyFontPxHi * shrink)
+      : 0;
+    metrics = crusadeStackMetrics(
+      page,
+      layout,
+      typography,
+      englishCase,
+      languages,
+      bodyFontPxEn,
+      bodyFontPxHi,
+    );
+  }
+
+  return {
+    bodyFontPxEn,
+    bodyFontPxHi,
+    enBodyHeight: metrics.enH,
+    hiBodyHeight: metrics.hiH,
+  };
+}
+
+/** Largest uniform scale that fits, capped by typography (queue auto-fit). */
 function fitCrusadeStack(
   page: Pick<VersePage, "textEn" | "textHi">,
   layout: LayoutSpec,
@@ -205,11 +339,15 @@ function fitCrusadeStack(
   const showHi = crusadeShowsHindi(languages);
   const contentW = crusadeContentWidth(layout);
   const maxStackHeight = crusadeMaxStackHeight(layout);
+  const lineHeightEn = typography.lineHeightEn;
+  const lineHeightHi = typography.lineHeightHi;
   const baseEn = CRUSADE_DEFAULT_BODY_FONT_EN;
   const baseHi = CRUSADE_DEFAULT_BODY_FONT_HI;
 
-  let lo = 0.28;
-  let hi = Math.max(0.35, maxScale);
+  const minScale =
+    MIN_CRUSADE_BODY_FONT_PX / Math.max(baseEn, baseHi);
+  let lo = minScale;
+  let hi = Math.max(minScale, maxScale);
   let bestScale = lo;
   let bestEnH = 0;
   let bestHiH = 0;
@@ -224,7 +362,7 @@ function fitCrusadeStack(
       page.textEn,
       contentW,
       fontEn,
-      CRUSADE_LINE_HEIGHT_EN,
+      lineHeightEn,
       typography.fontFamilyEn,
       "en",
       englishCase,
@@ -235,7 +373,7 @@ function fitCrusadeStack(
       page.textHi,
       contentW,
       fontHi,
-      CRUSADE_LINE_HEIGHT_HI,
+      lineHeightHi,
       typography.fontFamilyHi,
       "hi",
       englishCase,
@@ -260,7 +398,7 @@ function fitCrusadeStack(
       page.textEn,
       contentW,
       bodyFontPxEn,
-      CRUSADE_LINE_HEIGHT_EN,
+      lineHeightEn,
       typography.fontFamilyEn,
       "en",
       englishCase,
@@ -271,7 +409,7 @@ function fitCrusadeStack(
       page.textHi,
       contentW,
       bodyFontPxHi,
-      CRUSADE_LINE_HEIGHT_HI,
+      lineHeightHi,
       typography.fontFamilyHi,
       "hi",
       englishCase,
@@ -297,6 +435,34 @@ export function computeCrusadeResolumeSizes(
 }
 
 /** Place verses using merged typography (per-card overrides respected). */
+function crusadeTypographyMaxScale(typography: TypographySpec): number {
+  const scaleEn = typography.bodyFontPxEn / CRUSADE_DEFAULT_BODY_FONT_EN;
+  const scaleHi = typography.bodyFontPxHi / CRUSADE_DEFAULT_BODY_FONT_HI;
+  const ceiling = Math.max(
+    MAX_VERSE_BODY_FONT_PX / CRUSADE_DEFAULT_BODY_FONT_EN,
+    MAX_VERSE_BODY_FONT_PX / CRUSADE_DEFAULT_BODY_FONT_HI,
+  );
+  return Math.min(Math.max(scaleEn, scaleHi, MIN_CRUSADE_BODY_FONT_PX / CRUSADE_DEFAULT_BODY_FONT_EN), ceiling);
+}
+
+/** Auto-fit new/refit cards: grow up to typography caps while text still fits. */
+export function crusadeSizesMaxFit(
+  page: Pick<VersePage, "textEn" | "textHi">,
+  layout: LayoutSpec,
+  typography: TypographySpec,
+  englishCase: CrusadeEnglishCase,
+  languages: CrusadeLanguages = "en-first",
+): CrusadeResolumeSizes {
+  return fitCrusadeStack(
+    page,
+    layout,
+    typography,
+    englishCase,
+    crusadeTypographyMaxScale(typography),
+    languages,
+  );
+}
+
 export function crusadeSizesFromTypography(
   page: Pick<VersePage, "textEn" | "textHi">,
   layout: LayoutSpec,
@@ -304,17 +470,11 @@ export function crusadeSizesFromTypography(
   englishCase: CrusadeEnglishCase,
   languages: CrusadeLanguages = "en-first",
 ): CrusadeResolumeSizes {
-  const maxScale = Math.max(
-    typography.bodyFontPxEn / CRUSADE_DEFAULT_BODY_FONT_EN,
-    typography.bodyFontPxHi / CRUSADE_DEFAULT_BODY_FONT_HI,
-    0.35,
-  );
-  return fitCrusadeStack(
+  return fitCrusadeStackToTypographyTargets(
     page,
     layout,
     typography,
     englishCase,
-    Math.min(maxScale, 1.35),
     languages,
   );
 }
