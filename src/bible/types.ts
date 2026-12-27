@@ -1,3 +1,9 @@
+import {
+  normalizeCardTextShadow,
+  normalizeTextShadowColor,
+  DEFAULT_TEXT_SHADOW_COLOR,
+  type CardTextShadow,
+} from "../lib/cardTextShadow";
 import type { PageDeclaration } from "../lib/declarations";
 
 export type VerseRef = {
@@ -51,6 +57,10 @@ export type TypographySpec = {
   bodyColor: string;
   /** Highlighted verse text color */
   highlightColor: string;
+  /** Title + body legibility on light / busy backgrounds (Live & Resolume). */
+  textShadow: CardTextShadow;
+  /** Glow / cloud color for {@link textShadow} presets (default white). */
+  textShadowColor: string;
 };
 
 /** Per-card overrides (font sizes + title/verse style) for one preview variant only. */
@@ -223,6 +233,8 @@ export const defaultTypography = (): TypographySpec => ({
   titleColor: "#ffffff",
   bodyColor: "#ffffff",
   highlightColor: "#f1a600",
+  textShadow: "none",
+  textShadowColor: DEFAULT_TEXT_SHADOW_COLOR,
 });
 
 /** Resolume defaults: 56px Hindi / 58px English verse bodies. */
@@ -343,6 +355,8 @@ function coerceAlignFields(t: TypographySpec): TypographySpec {
       t.titleTextAlign as string,
       d.titleTextAlign,
     ),
+    textShadow: normalizeCardTextShadow(t.textShadow),
+    textShadowColor: normalizeTextShadowColor(t.textShadowColor),
   };
 }
 

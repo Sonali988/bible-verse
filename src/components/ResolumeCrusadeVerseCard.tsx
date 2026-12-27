@@ -20,6 +20,7 @@ import {
   crusadeResolumeRects,
   crusadeSizesFromTypography,
 } from "../lib/crusadeResolumeLayout";
+import { typographyTextShadowStyle } from "../lib/cardTextShadow";
 import { highlightSegments } from "../lib/highlightSegments";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { absoluteTextBox } from "../lib/verseBoxStyle";
@@ -193,6 +194,7 @@ export function ResolumeCrusadeVerseCard({
           position: "absolute",
           inset: 0,
           zIndex: 1,
+          ...typographyTextShadowStyle(typography),
         }}
       >
         <div

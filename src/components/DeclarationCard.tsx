@@ -6,6 +6,7 @@ import {
   type VersePage,
 } from "../bible/types";
 import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
+import { typographyTextShadowStyle } from "../lib/cardTextShadow";
 import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import {
   declarationAlign,
@@ -153,6 +154,7 @@ export function DeclarationCard({
           position: "absolute",
           inset: 0,
           zIndex: 1,
+          ...typographyTextShadowStyle(typography),
         }}
       >
         <div
