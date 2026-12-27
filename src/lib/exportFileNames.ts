@@ -2,6 +2,7 @@ import type { ExportVariant } from "../export/exportVariant";
 import type { VersePage } from "../bible/types";
 import type { CrusadeLanguages } from "./crusadeLanguages";
 import type { VerseBlockOrder } from "./verseBlockOrder";
+import { declarationExportStem } from "./declarations";
 import { formatReference, formatReferenceAbbrev } from "./referenceParser";
 function sanitizeFileName(s: string): string {
   return s.replace(/[^\w\u0900-\u0fff-]+/g, "_").replace(/_+/g, "_").slice(0, 120);
@@ -50,7 +51,9 @@ export function exportPngFileName(
   crusadeLanguages: CrusadeLanguages = "en-first",
 ): string {
   if (page.declaration) {
-    const stem = `dec-${page.ref.verse}`;
+    const stem = sanitizeFileName(
+      declarationExportStem({ ref: page.ref, declaration: page.declaration }),
+    );
     return includeVariant ? `${stem}-${variant}.png` : `${stem}.png`;
   }
   const englishLabel = page.versionLabelEn ?? fallbackEnglishLabel;

@@ -1,6 +1,11 @@
 import { STANDARD_BOOKS, bookAbbrevById, hindiBookNameById } from "../bible/books";
 import type { VerseRef } from "../bible/types";
-import { DECLARATION_BOOK_ID } from "./declarations";
+import {
+  DECLARATION_BOOK_ID,
+  pageDeclarationLanguage,
+  pageDeclarationNumber,
+  type PageDeclaration,
+} from "./declarations";
 
 /** Migrates legacy `verseStart` / `verseEnd` persisted refs to a single verse. */
 export function normalizeVerseRef(raw: unknown): VerseRef | null {
@@ -22,14 +27,34 @@ export function isDeclarationRef(ref: VerseRef): boolean {
   return ref.bookId === DECLARATION_BOOK_ID;
 }
 
-export function formatReference(ref: VerseRef): string {
-  if (isDeclarationRef(ref)) return `dec-${ref.verse}`;
+function formatDeclarationReference(
+  ref: VerseRef,
+  declaration?: PageDeclaration,
+): string {
+  const n = declaration
+    ? pageDeclarationNumber(declaration, ref)
+    : ref.verse;
+  const pad = String(n).padStart(2, "0");
+  const lang = declaration ? pageDeclarationLanguage(declaration) : "both";
+  const langTag = lang === "hi" ? " HI" : lang === "en" ? " EN" : "";
+  const closing = declaration?.closing ? " closing" : "";
+  return `Dec ${pad}${langTag}${closing}`;
+}
+
+export function formatReference(
+  ref: VerseRef,
+  declaration?: PageDeclaration,
+): string {
+  if (isDeclarationRef(ref)) return formatDeclarationReference(ref, declaration);
   return `${bookDisplayName(ref.bookId)} ${ref.chapter}:${ref.verse}`;
 }
 
 /** e.g. `Gen 1:1`, `1Cor 13:4`. */
-export function formatReferenceAbbrev(ref: VerseRef): string {
-  if (isDeclarationRef(ref)) return `dec-${ref.verse}`;
+export function formatReferenceAbbrev(
+  ref: VerseRef,
+  declaration?: PageDeclaration,
+): string {
+  if (isDeclarationRef(ref)) return formatDeclarationReference(ref, declaration);
   return `${bookAbbrevById(ref.bookId)} ${ref.chapter}:${ref.verse}`;
 }
 

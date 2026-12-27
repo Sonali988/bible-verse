@@ -4,6 +4,11 @@ export type DeclarationSentence = { en: string; hi: string };
 
 export type DeclarationPerCard = "auto" | 1 | 2 | 3;
 
+/** One bilingual card vs separate Live / Resolume cards per language. */
+export type DeclarationLanguageMode = "combined" | "split";
+
+export type DeclarationCardLanguage = "both" | "hi" | "en";
+
 /** A named set of declarations stored for future services. */
 export type DeclarationTopic = {
   id: string;
@@ -13,6 +18,8 @@ export type DeclarationTopic = {
   closingEn: string;
   closingHi: string;
   perCard: DeclarationPerCard;
+  /** `split`: Hindi and English export as separate cards with the same declaration number. */
+  languageMode: DeclarationLanguageMode;
   createdAt: number;
 };
 
@@ -22,7 +29,109 @@ export type PageDeclaration = {
   sentences: DeclarationSentence[];
   /** The closing block card (rendered without italic verse styling). */
   closing?: boolean;
+  /** 1-based index within the topic (shared by EN/HI when split). */
+  declarationNumber?: number;
+  language?: DeclarationCardLanguage;
 };
+
+export function pageDeclarationNumber(
+  declaration: PageDeclaration,
+  ref: { verse: number },
+): number {
+  return declaration.declarationNumber ?? ref.verse;
+}
+
+export function pageDeclarationLanguage(
+  declaration: PageDeclaration,
+): DeclarationCardLanguage {
+  return declaration.language ?? "both";
+}
+
+export function isDeclarationLanguageMode(
+  raw: unknown,
+): raw is DeclarationLanguageMode {
+  return raw === "combined" || raw === "split";
+}
+
+export function normalizeDeclarationLanguageMode(
+  raw: unknown,
+): DeclarationLanguageMode {
+  return isDeclarationLanguageMode(raw) ? raw : "combined";
+}
+
+function sentencesForLanguage(
+  sentences: DeclarationSentence[],
+  language: "hi" | "en",
+): DeclarationSentence[] {
+  return sentences.map((s) =>
+    language === "en"
+      ? { en: s.en, hi: "" }
+      : { en: "", hi: s.hi },
+  );
+}
+
+function blockHasLanguage(
+  sentences: DeclarationSentence[],
+  language: "hi" | "en",
+): boolean {
+  return sentences.some((s) => s[language].trim().length > 0);
+}
+
+type DeclarationBlockInput = Pick<
+  PageDeclaration,
+  "topic" | "sentences" | "closing"
+>;
+
+/** Turn packed groups (and optional closing) into queue cards. */
+export function expandDeclarationBlocks(
+  blocks: DeclarationBlockInput[],
+  languageMode: DeclarationLanguageMode,
+): PageDeclaration[] {
+  const out: PageDeclaration[] = [];
+  let declarationNumber = 1;
+  for (const block of blocks) {
+    if (languageMode === "split") {
+      if (blockHasLanguage(block.sentences, "en")) {
+        out.push({
+          ...block,
+          declarationNumber,
+          language: "en",
+          sentences: sentencesForLanguage(block.sentences, "en"),
+        });
+      }
+      if (blockHasLanguage(block.sentences, "hi")) {
+        out.push({
+          ...block,
+          declarationNumber,
+          language: "hi",
+          sentences: sentencesForLanguage(block.sentences, "hi"),
+        });
+      }
+    } else {
+      out.push({
+        ...block,
+        declarationNumber,
+        language: "both",
+      });
+    }
+    declarationNumber += 1;
+  }
+  return out;
+}
+
+export function declarationExportStem(page: {
+  ref: { verse: number };
+  declaration: PageDeclaration;
+}): string {
+  const d = page.declaration;
+  const n = String(pageDeclarationNumber(d, page.ref)).padStart(2, "0");
+  const langCode = pageDeclarationLanguage(d);
+  const lang =
+    langCode === "hi" ? "HI" : langCode === "en" ? "EN" : "bilingual";
+  return d.closing
+    ? `Declaration-${n}-closing-${lang}`
+    : `Declaration-${n}-${lang}`;
+}
 
 /** Placeholder `VerseRef.bookId` used by declaration cards (labelled `dec-N`). */
 export const DECLARATION_BOOK_ID = "dec";
@@ -120,6 +229,7 @@ export function createDeclarationTopic(input: {
   closingEn: string;
   closingHi: string;
   perCard: DeclarationPerCard;
+  languageMode?: DeclarationLanguageMode;
 }): DeclarationTopic {
   return {
     id: newId(),
@@ -128,6 +238,7 @@ export function createDeclarationTopic(input: {
     closingEn: input.closingEn.trim(),
     closingHi: input.closingHi.trim(),
     perCard: input.perCard,
+    languageMode: normalizeDeclarationLanguageMode(input.languageMode),
     createdAt: Date.now(),
   };
 }
@@ -157,6 +268,7 @@ export function normalizeDeclarationTopics(raw: unknown): DeclarationTopic[] {
       closingEn: typeof row.closingEn === "string" ? row.closingEn : "",
       closingHi: typeof row.closingHi === "string" ? row.closingHi : "",
       perCard: isDeclarationPerCard(row.perCard) ? row.perCard : "auto",
+      languageMode: normalizeDeclarationLanguageMode(row.languageMode),
       createdAt:
         typeof row.createdAt === "number" && Number.isFinite(row.createdAt)
           ? row.createdAt

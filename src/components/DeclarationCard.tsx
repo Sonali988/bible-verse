@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, type CSSProperties } from "react";
 import {
   DEFAULT_CARD_BACKGROUND_COLOR,
   type LayoutSpec,
@@ -6,21 +6,29 @@ import {
   type VersePage,
 } from "../bible/types";
 import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
-import { activeCardLanguages, type CrusadeLanguages } from "../lib/crusadeLanguages";
+import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import {
   declarationAlign,
   declarationBlockStyle,
-  declarationBox,
+  declarationContentBox,
   declarationGaps,
+  declarationHeadingLabel,
   declarationLineHeights,
   declarationLineStyle,
+  declarationCardLanguages,
   declarationMode,
   declarationScripts,
+  declarationTitleBox,
   declarationVerticalAlign,
   type DeclarationVariant,
 } from "../lib/declarationLayout";
 import { splitTrailingReference } from "../lib/declarations";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
+import {
+  absoluteTextBox,
+  resolumeTitleEdgePadding,
+  verseBodyEdgePadding,
+} from "../lib/verseBoxStyle";
 
 type Props = {
   layout: LayoutSpec;
@@ -32,6 +40,14 @@ type Props = {
   crusadeLanguages: CrusadeLanguages;
   crusadeEnglishCase: CrusadeEnglishCase;
 };
+
+function titleFlexJustify(
+  align: TypographySpec["titleTextAlign"],
+): CSSProperties["justifyContent"] {
+  if (align === "right") return "flex-end";
+  if (align === "center") return "center";
+  return "flex-start";
+}
 
 function LineText({ text, italicReference }: { text: string; italicReference: boolean }) {
   const { main, ref } = splitTrailingReference(text);
@@ -63,17 +79,24 @@ export function DeclarationCard({
   }, [backgroundDataUrl]);
 
   const declaration = page.declaration;
+  if (!declaration) return null;
   const mode = declarationMode(verseBlockOrder);
-  const languages = activeCardLanguages(verseBlockOrder, crusadeLanguages);
+  const languages = declarationCardLanguages(
+    declaration,
+    verseBlockOrder,
+    crusadeLanguages,
+  );
   const scripts = declarationScripts(languages);
-  const box = declarationBox(layout, variant, mode);
+  const titleBox = declarationTitleBox(layout, variant, mode);
+  const contentBox = declarationContentBox(layout, variant, mode);
   const lineHeights = declarationLineHeights(variant, mode, typography);
-  const align = declarationAlign(declaration?.closing);
+  const align = declarationAlign(variant, mode);
   const englishCase = variant === "live" ? "sentence" : crusadeEnglishCase;
   const blockFontPx = Math.max(typography.bodyFontPxHi, typography.bodyFontPxEn);
   const gaps = declarationGaps(blockFontPx);
   const hasRasterBg = Boolean(backgroundDataUrl?.trim());
   const crusadeStrip = variant === "resolume" && mode === "crusade";
+  const heading = declarationHeadingLabel(declaration, page.ref);
 
   return (
     <div
@@ -125,61 +148,105 @@ export function DeclarationCard({
       )}
 
       <div
-        className="verse-card-content declaration-stack"
+        className="verse-card-content verse-card-content--declaration"
         style={{
           position: "absolute",
-          left: box.x,
-          top: box.y,
-          width: box.width,
-          height: box.height,
+          inset: 0,
           zIndex: 1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: declarationVerticalAlign(),
-          gap: gaps.group,
-          overflow: "hidden",
-          boxSizing: "border-box",
         }}
       >
-        {(declaration?.sentences ?? []).map((sentence, index) => {
-          const lines = scripts.filter((script) => sentence[script].trim());
-          if (lines.length === 0) return null;
-          return (
-            <div
-              key={index}
-              className="declaration-sentence"
-              style={declarationBlockStyle(blockFontPx)}
-            >
-              {lines.map((script) => (
-                <div
-                  key={script}
-                  lang={script}
-                  className={`declaration-line declaration-line--${script}`}
-                  style={declarationLineStyle({
-                    script,
-                    fontPx:
-                      script === "hi"
-                        ? typography.bodyFontPxHi
-                        : typography.bodyFontPxEn,
-                    family:
-                      script === "hi"
-                        ? typography.fontFamilyHi
-                        : typography.fontFamilyEn,
-                    lineHeight: script === "hi" ? lineHeights.hi : lineHeights.en,
-                    align,
-                    englishCase,
-                    color: typography.bodyColor,
-                  })}
-                >
-                  <LineText
-                    text={sentence[script]}
-                    italicReference={!declaration?.closing}
-                  />
-                </div>
-              ))}
-            </div>
-          );
-        })}
+        <div
+          className={
+            variant === "resolume" ? "resolume-title-box declaration-card-title" : "declaration-card-title"
+          }
+          style={{
+            ...absoluteTextBox(titleBox),
+            ...(variant === "resolume"
+              ? resolumeTitleEdgePadding(
+                  typography.titleFontPxHi,
+                  typography.titleFontPxEn,
+                )
+              : {}),
+            display: "flex",
+            alignItems: "center",
+            justifyContent:
+              crusadeStrip ? "center" : titleFlexJustify(typography.titleTextAlign),
+            fontWeight: 600,
+            color: typography.titleColor,
+            textAlign: crusadeStrip ? "center" : typography.titleTextAlign,
+            overflow: "hidden",
+          }}
+        >
+          <span
+            lang="en"
+            style={{
+              fontFamily: typography.fontFamilyEn,
+              fontSize: typography.titleFontPxEn,
+              lineHeight: 1.2,
+            }}
+          >
+            {heading}
+          </span>
+        </div>
+
+        <div
+          className="verse-card-content declaration-stack"
+          style={{
+            ...absoluteTextBox(contentBox),
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: declarationVerticalAlign(),
+            gap: gaps.group,
+            overflow: "hidden",
+            boxSizing: "border-box",
+          }}
+        >
+          {(declaration?.sentences ?? []).map((sentence, index) => {
+            const lines = scripts.filter((script) => sentence[script].trim());
+            if (lines.length === 0) return null;
+            return (
+              <div
+                key={index}
+                className="declaration-sentence"
+                style={declarationBlockStyle(blockFontPx)}
+              >
+                {lines.map((script) => {
+                  const fontPx =
+                    script === "hi"
+                      ? typography.bodyFontPxHi
+                      : typography.bodyFontPxEn;
+                  return (
+                    <div
+                      key={script}
+                      lang={script}
+                      className={`declaration-line declaration-line--${script} verse-body-box`}
+                      style={{
+                        ...declarationLineStyle({
+                          script,
+                          fontPx,
+                          family:
+                            script === "hi"
+                              ? typography.fontFamilyHi
+                              : typography.fontFamilyEn,
+                          lineHeight: script === "hi" ? lineHeights.hi : lineHeights.en,
+                          align,
+                          englishCase,
+                          color: typography.bodyColor,
+                        }),
+                        ...verseBodyEdgePadding(fontPx, script),
+                      }}
+                    >
+                      <LineText
+                        text={sentence[script]}
+                        italicReference={!declaration?.closing}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

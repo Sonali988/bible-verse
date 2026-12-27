@@ -6,8 +6,9 @@ import { newId } from "../lib/id";
 import { packDeclarationSentences } from "../lib/declarationLayout";
 import {
   DECLARATION_BOOK_ID,
+  expandDeclarationBlocks,
+  type DeclarationSentence,
   type DeclarationTopic,
-  type PageDeclaration,
 } from "../lib/declarations";
 import {
   copyVersePageToQueue,
@@ -118,17 +119,25 @@ export function usePageQueue(
         englishCase: design.crusadeEnglishCase,
         crusadeLanguages: design.crusadeLanguages,
       });
-      const blocks: PageDeclaration[] = groups.map((sentences) => ({
+      const blockInputs: {
+        topic: string;
+        sentences: DeclarationSentence[];
+        closing?: boolean;
+      }[] = groups.map((sentences) => ({
         topic: topic.name,
         sentences,
       }));
       if (topic.closingEn.trim() || topic.closingHi.trim()) {
-        blocks.push({
+        blockInputs.push({
           topic: topic.name,
           sentences: [{ en: topic.closingEn.trim(), hi: topic.closingHi.trim() }],
           closing: true,
         });
       }
+      const blocks = expandDeclarationBlocks(
+        blockInputs,
+        topic.languageMode ?? "combined",
+      );
       if (blocks.length === 0) return 0;
 
       let next =
