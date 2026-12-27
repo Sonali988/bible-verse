@@ -20,18 +20,24 @@ import {
 import {
   CRUSADE_LINE_HEIGHT_EN,
   CRUSADE_LINE_HEIGHT_HI,
-  CRUSADE_SIDE_MARGIN_PX,
+  CRUSADE_TITLE_HEIGHT_PX,
+  CRUSADE_TITLE_TOP_PX,
+  crusadeBodyStackTop,
+  crusadeColumnX,
   crusadeContentWidth,
-  crusadeMaxContentBottom,
+  crusadeFrameContentBottom,
 } from "./crusadeResolumeLayout";
 import {
   MAX_SENTENCES_PER_CARD,
   splitTrailingReference,
   type DeclarationPerCard,
   type DeclarationSentence,
+  pageDeclarationLanguage,
+  pageDeclarationNumber,
   type PageDeclaration,
 } from "./declarations";
 import type { VerseBlockOrder } from "./verseBlockOrder";
+import { verseBodyEdgePadding } from "./verseBoxStyle";
 
 export type DeclarationMode = "service" | "crusade";
 export type DeclarationVariant = "live" | "resolume";
@@ -43,29 +49,81 @@ export const DECLARATION_SERVICE_MIN_FONT_PX = 60;
 export const DECLARATION_CRUSADE_FONT_PX = 60;
 export const DECLARATION_CRUSADE_MIN_FONT_PX = 44;
 
-/** Empty space above the first declaration block on every card. */
-export const DECLARATION_TOP_PX = 130;
-
 export function declarationMode(order: VerseBlockOrder): DeclarationMode {
   return order === "crusade" ? "crusade" : "service";
 }
 
-/** Text area for a declaration stack on a given card variant. */
-export function declarationBox(
+export function declarationHeadingLabel(
+  declaration: PageDeclaration,
+  ref: { verse: number },
+): string {
+  const n = pageDeclarationNumber(declaration, ref);
+  return `Declaration ${Number.isFinite(n) ? Math.max(1, Math.round(n)) : 1}`;
+}
+
+/** Language stack for one declaration card (split EN/HI vs bilingual). */
+export function declarationCardLanguages(
+  declaration: PageDeclaration,
+  order: VerseBlockOrder,
+  crusadeLanguages: CrusadeLanguages,
+): CrusadeLanguages {
+  const lang = pageDeclarationLanguage(declaration);
+  if (lang === "en") return "en-only";
+  if (lang === "hi") return "hi-only";
+  return activeCardLanguages(order, crusadeLanguages);
+}
+
+function crusadeResolumeDeclarationColumn(layout: LayoutSpec): Pick<Rect, "x" | "width"> {
+  const width = crusadeContentWidth(layout);
+  return { x: crusadeColumnX(layout), width };
+}
+
+/** Title band: crusade Resolume uses {@link CRUSADE_TITLE_TOP_PX}; service uses layout.titleHi. */
+export function declarationTitleBox(
   layout: LayoutSpec,
   variant: DeclarationVariant,
   mode: DeclarationMode,
 ): Rect {
   if (variant === "resolume" && mode === "crusade") {
-    const top = DECLARATION_TOP_PX;
+    const column = crusadeResolumeDeclarationColumn(layout);
     return {
-      x: CRUSADE_SIDE_MARGIN_PX,
-      y: top,
-      width: crusadeContentWidth(layout),
-      height: Math.max(80, crusadeMaxContentBottom(layout) - top),
+      x: column.x,
+      y: CRUSADE_TITLE_TOP_PX,
+      width: column.width,
+      height: CRUSADE_TITLE_HEIGHT_PX,
     };
   }
-  const top = DECLARATION_TOP_PX;
+  return { ...layout.titleHi };
+}
+
+/** Sentence stack below the title (crusade LED band or layout body boxes). */
+export function declarationContentBox(
+  layout: LayoutSpec,
+  variant: DeclarationVariant,
+  mode: DeclarationMode,
+): Rect {
+  if (variant === "resolume" && mode === "crusade") {
+    const column = crusadeResolumeDeclarationColumn(layout);
+    const top = crusadeBodyStackTop();
+    const bottom = crusadeFrameContentBottom(layout);
+    return {
+      x: column.x,
+      y: top,
+      width: column.width,
+      height: Math.max(80, bottom - top),
+    };
+  }
+  if (variant === "resolume") {
+    const top = layout.bodyHi.y;
+    const bottom = crusadeFrameContentBottom(layout);
+    return {
+      x: layout.bodyHi.x,
+      y: top,
+      width: layout.bodyHi.width,
+      height: Math.max(80, bottom - top),
+    };
+  }
+  const top = layout.bodyHi.y;
   const bottom = layout.bodyEn.y + layout.bodyEn.height;
   return {
     x: layout.bodyHi.x,
@@ -73,6 +131,15 @@ export function declarationBox(
     width: layout.bodyHi.width,
     height: Math.max(80, bottom - top),
   };
+}
+
+/** @alias declarationContentBox */
+export function declarationBox(
+  layout: LayoutSpec,
+  variant: DeclarationVariant,
+  mode: DeclarationMode,
+): Rect {
+  return declarationContentBox(layout, variant, mode);
 }
 
 /** Blocks start at the top of the text area. */
@@ -106,8 +173,11 @@ export function declarationLineHeights(
   return { hi: typography.lineHeightHi, en: typography.lineHeightEn };
 }
 
-/** Every block, including the closing one, is left-aligned. */
-export function declarationAlign(_closing?: boolean): "left" {
+export function declarationAlign(
+  variant: DeclarationVariant,
+  mode: DeclarationMode,
+): "left" | "center" {
+  if (variant === "resolume" && mode === "crusade") return "center";
   return "left";
 }
 
@@ -118,7 +188,7 @@ export function declarationGaps(fontPx: number): { line: number; group: number }
   };
 }
 
-/** Bordered block around one sentence (Hindi + English lines). */
+/** One sentence group (Hindi + English)—plain stack like verse bodies. */
 export function declarationBlockStyle(fontPx: number): CSSProperties {
   const gaps = declarationGaps(fontPx);
   return {
@@ -127,10 +197,6 @@ export function declarationBlockStyle(fontPx: number): CSSProperties {
     boxSizing: "border-box",
     width: "100%",
     gap: `${gaps.line}px`,
-    padding: `${Math.round(fontPx * 0.3)}px ${Math.round(fontPx * 0.45)}px`,
-    border: "2px solid rgba(255, 255, 255, 0.45)",
-    borderRadius: `${Math.round(fontPx * 0.3)}px`,
-    background: "rgba(0, 0, 0, 0.28)",
   };
 }
 
@@ -162,7 +228,7 @@ export function declarationLineStyle(i: DeclarationLineStyleInput): CSSPropertie
     boxSizing: "border-box",
     width: "100%",
     margin: "0",
-    padding: "0.04em 0.12em",
+    padding: "0",
     fontFamily: i.family,
     fontSize: `${i.fontPx}px`,
     lineHeight: String(i.lineHeight),
@@ -239,7 +305,7 @@ function measureStackHeight(
     input.mode,
     input.typography,
   );
-  const align = declarationAlign(input.closing);
+  const align = declarationAlign(input.variant, input.mode);
   const scripts = declarationScripts(input.languages);
 
   for (const sentence of input.sentences) {
@@ -250,6 +316,7 @@ function measureStackHeight(
       if (!text) continue;
       const line = document.createElement("div");
       line.lang = script;
+      const pad = verseBodyEdgePadding(fontPx, script);
       Object.assign(
         line.style,
         declarationLineStyle({
@@ -264,6 +331,7 @@ function measureStackHeight(
           englishCase: input.englishCase,
           color: input.typography.bodyColor,
         }),
+        pad,
       );
       fillLine(line, text, !input.closing);
       group.appendChild(line);
@@ -317,7 +385,7 @@ export function declarationFontOverrides(
   const px = fitDeclarationFont({
     sentences: declaration.sentences,
     closing: declaration.closing,
-    languages: activeCardLanguages(order, crusadeLanguages),
+    languages: declarationCardLanguages(declaration, order, crusadeLanguages),
     englishCase: effectiveCase(variant, englishCase),
     typography,
     variant,
@@ -325,6 +393,9 @@ export function declarationFontOverrides(
     box: declarationBox(layout, variant, mode),
     maxPx: declarationMaxFontPx(variant, mode),
   });
+  const lang = pageDeclarationLanguage(declaration);
+  if (lang === "en") return { bodyFontPxEn: px };
+  if (lang === "hi") return { bodyFontPxHi: px };
   return { bodyFontPxHi: px, bodyFontPxEn: px };
 }
 

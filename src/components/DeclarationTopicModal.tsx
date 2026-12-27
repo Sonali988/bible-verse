@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  normalizeDeclarationLanguageMode,
   pairSentences,
   parseDeclarationText,
   topicText,
+  type DeclarationLanguageMode,
   type DeclarationPerCard,
   type DeclarationSentence,
   type DeclarationTopic,
@@ -14,6 +16,7 @@ export type DeclarationTopicDraft = {
   closingEn: string;
   closingHi: string;
   perCard: DeclarationPerCard;
+  languageMode: DeclarationLanguageMode;
 };
 
 type Props = {
@@ -23,6 +26,17 @@ type Props = {
   onClose: () => void;
   onSave: (draft: DeclarationTopicDraft) => void;
 };
+
+const LANGUAGE_MODE_OPTIONS: { value: DeclarationLanguageMode; label: string }[] = [
+  {
+    value: "combined",
+    label: "Hindi + English on the same card (Live & Resolume)",
+  },
+  {
+    value: "split",
+    label: "Separate cards per language (same declaration number)",
+  },
+];
 
 const PER_CARD_OPTIONS: { value: string; label: string }[] = [
   { value: "auto", label: "Auto (fit as many as read well)" },
@@ -42,6 +56,8 @@ export function DeclarationTopicModal({ open, topic, onClose, onSave }: Props) {
   const [closingEn, setClosingEn] = useState("");
   const [closingHi, setClosingHi] = useState("");
   const [perCard, setPerCard] = useState<DeclarationPerCard>("auto");
+  const [languageMode, setLanguageMode] =
+    useState<DeclarationLanguageMode>("combined");
 
   useEffect(() => {
     if (!open) return;
@@ -51,6 +67,7 @@ export function DeclarationTopicModal({ open, topic, onClose, onSave }: Props) {
     setClosingEn(topic?.closingEn ?? "");
     setClosingHi(topic?.closingHi ?? "");
     setPerCard(topic?.perCard ?? "auto");
+    setLanguageMode(normalizeDeclarationLanguageMode(topic?.languageMode));
   }, [open, topic]);
 
   useEffect(() => {
@@ -90,6 +107,7 @@ export function DeclarationTopicModal({ open, topic, onClose, onSave }: Props) {
       closingEn: effectiveClosingEn,
       closingHi: effectiveClosingHi,
       perCard,
+      languageMode,
     });
   };
 
@@ -196,6 +214,25 @@ export function DeclarationTopicModal({ open, topic, onClose, onSave }: Props) {
             />
           </label>
         </div>
+
+        <label className="declaration-topic-modal__field">
+          <span className="save-section-modal__label">Languages on cards</span>
+          <select
+            className="save-section-modal__input"
+            value={languageMode}
+            onChange={(e) =>
+              setLanguageMode(
+                normalizeDeclarationLanguageMode(e.target.value),
+              )
+            }
+          >
+            {LANGUAGE_MODE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <label className="declaration-topic-modal__field">
           <span className="save-section-modal__label">Cards</span>

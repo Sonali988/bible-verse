@@ -27,6 +27,7 @@ import {
 import { ResolumeCrusadeVerseCard } from "./ResolumeCrusadeVerseCard";
 import { DeclarationCard } from "./DeclarationCard";
 import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
+import { typographyTextShadowStyle } from "../lib/cardTextShadow";
 import {
   absoluteTextBox,
   resolumeTitleEdgePadding,
@@ -243,6 +244,7 @@ export function ResolumeVerseCard({
           position: "absolute",
           inset: 0,
           zIndex: 1,
+          ...typographyTextShadowStyle(typography),
         }}
       >
         <div

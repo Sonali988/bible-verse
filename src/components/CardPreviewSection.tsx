@@ -107,7 +107,7 @@ export function CardPreviewSection({
                   }}
                   role="button"
                   tabIndex={0}
-                  title={`Select ${formatReference(p.ref)}`}
+                  title={`Select ${formatReference(p.ref, p.declaration)}`}
                   onClick={() => onSelectPage(p.id, "live")}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -145,7 +145,9 @@ export function CardPreviewSection({
                     </div>
                   </div>
                 </div>
-                <p className="preview-card-caption">{formatReference(p.ref)}</p>
+                <p className="preview-card-caption">
+                  {formatReference(p.ref, p.declaration)}
+                </p>
               </div>
             ))}
           </div>
@@ -179,7 +181,7 @@ export function CardPreviewSection({
                   }}
                   role="button"
                   tabIndex={0}
-                  title={`Select ${formatReference(p.ref)}`}
+                  title={`Select ${formatReference(p.ref, p.declaration)}`}
                   onClick={() => onSelectPage(p.id, "resolume")}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -222,7 +224,9 @@ export function CardPreviewSection({
                     </div>
                   </div>
                 </div>
-                <p className="preview-card-caption">{formatReference(p.ref)}</p>
+                <p className="preview-card-caption">
+                  {formatReference(p.ref, p.declaration)}
+                </p>
               </div>
             ))}
           </div>

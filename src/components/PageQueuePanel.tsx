@@ -125,11 +125,11 @@ export function PageQueuePanel({
                         ? "page-queue-chip page-queue-chip--selected"
                         : "page-queue-chip"
                     }
-                    title={formatReference(p.ref)}
+                    title={formatReference(p.ref, p.declaration)}
                     onClick={() => onSelect(p.id)}
                   >
                     <span className="page-queue-chip__ref">
-                      {formatReference(p.ref)}
+                      {formatReference(p.ref, p.declaration)}
                     </span>
                     <span
                       className={
@@ -144,7 +144,7 @@ export function PageQueuePanel({
                   <button
                     type="button"
                     className="page-queue-chip__save btn btn--ghost btn--sm"
-                    aria-label={`Save ${formatReference(p.ref)} for later`}
+                    aria-label={`Save ${formatReference(p.ref, p.declaration)} for later`}
                     disabled={exportBusy}
                     title="Move to saved section"
                     onClick={() => setSaveModal({ kind: "one", pageId: p.id })}
@@ -154,7 +154,7 @@ export function PageQueuePanel({
                   <button
                     type="button"
                     className="page-queue-chip__remove"
-                    aria-label={`Remove ${formatReference(p.ref)}`}
+                    aria-label={`Remove ${formatReference(p.ref, p.declaration)}`}
                     onClick={() => onRemove(p.id)}
                   >
                     ×
@@ -167,7 +167,8 @@ export function PageQueuePanel({
           {selected?.declaration && (
             <div className="page-queue-highlights page-queue-highlights--edit">
               <p className="page-queue-highlights__title">
-                {formatReference(selected.ref)} — {selected.declaration.topic}
+                {formatReference(selected.ref, selected.declaration)} —{" "}
+                {selected.declaration.topic}
               </p>
               <p className="hint page-queue-highlights__hint">
                 Declaration card. Edit the topic in the Data panel, then add it to

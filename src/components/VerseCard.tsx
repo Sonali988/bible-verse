@@ -21,6 +21,7 @@ import { DeclarationCard } from "./DeclarationCard";
 import { verseBodyPreferWholeWordsStyle } from "../lib/verseBodyWrap";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { highlightSegments } from "../lib/highlightSegments";
+import { typographyTextShadowStyle } from "../lib/cardTextShadow";
 import { verseBodyEdgePadding, liveHindiTitleEdgePadding } from "../lib/verseBoxStyle";
 
 export type VerseCardProps = {
@@ -187,6 +188,7 @@ export function VerseCard({
           boxSizing: "border-box",
           alignSelf: "start",
           justifySelf: "start",
+          ...typographyTextShadowStyle(typography),
           paddingTop: blockRects[0]?.y ?? layout.titleHi.y,
           display: "flex",
           flexDirection: "column",

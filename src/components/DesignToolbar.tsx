@@ -1,3 +1,8 @@
+import {
+  CARD_TEXT_SHADOW_OPTIONS,
+  DEFAULT_TEXT_SHADOW_COLOR,
+  type CardTextShadow,
+} from "../lib/cardTextShadow";
 import type { LayoutSpec, Rect, TypographySpec } from "../bible/types";
 
 export type DesignToolbarMode = "live" | "resolume";
@@ -250,6 +255,52 @@ export function DesignToolbar({
             value={normalizeHex(typography.highlightColor, "#f1a600")}
             onChange={(e) =>
               onUpdateTypography((t) => ({ ...t, highlightColor: e.target.value }))
+            }
+          />
+        </label>
+      </div>
+
+      <p className="design-toolbar__section-label">Text shadow</p>
+      <p className="hint" style={{ marginTop: 0, marginBottom: "0.5rem" }}>
+        Wide cloudy glow behind title and verses. Default cloud color is white;
+        on bright blue or white plates, pick a dark navy or black cloud so white
+        lettering stays sharp.{" "}
+        {CARD_TEXT_SHADOW_OPTIONS.find((o) => o.value === typography.textShadow)
+          ?.hint ?? ""}
+      </p>
+      <div className="design-toolbar__row design-toolbar__row--controls">
+        <label className="toolbar-field toolbar-field--wide">
+          <span>Preset (title + verses)</span>
+          <select
+            value={typography.textShadow ?? "none"}
+            onChange={(e) =>
+              onUpdateTypography((t) => ({
+                ...t,
+                textShadow: e.target.value as CardTextShadow,
+              }))
+            }
+          >
+            {CARD_TEXT_SHADOW_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="toolbar-field">
+          <span>Shadow / cloud color</span>
+          <input
+            type="color"
+            disabled={typography.textShadow === "none"}
+            value={normalizeHex(
+              typography.textShadowColor,
+              DEFAULT_TEXT_SHADOW_COLOR,
+            )}
+            onChange={(e) =>
+              onUpdateTypography((t) => ({
+                ...t,
+                textShadowColor: e.target.value,
+              }))
             }
           />
         </label>

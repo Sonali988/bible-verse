@@ -23,7 +23,7 @@ export const CRUSADE_CONTENT_MAX_HEIGHT_RATIO = 0.42;
 /** Verse bodies below the title may extend toward the frame bottom. */
 export const CRUSADE_VERSE_BOTTOM_MARGIN_PX = 48;
 export const CRUSADE_SIDE_MARGIN_PX = 120;
-export const CRUSADE_TITLE_TOP_PX = 410;
+export const CRUSADE_TITLE_TOP_PX = 370;
 export const CRUSADE_TITLE_FONT_PX = 50;
 export const CRUSADE_TITLE_HEIGHT_PX = 88;
 export const CRUSADE_BLOCK_GAP_PX = 14;
@@ -180,19 +180,30 @@ export function crusadeContentWidth(layout: LayoutSpec): number {
   return Math.max(200, layout.width - CRUSADE_SIDE_MARGIN_PX * 2);
 }
 
+export function crusadeColumnX(layout: LayoutSpec): number {
+  const w = crusadeContentWidth(layout);
+  return Math.round((layout.width - w) / 2);
+}
+
 export function crusadeMaxContentBottom(layout: LayoutSpec): number {
   return Math.round(layout.height * CRUSADE_CONTENT_MAX_HEIGHT_RATIO);
 }
 
+/** Bottom inset for crusade verse/declaration stacks (matches verse body band). */
+export function crusadeFrameContentBottom(layout: LayoutSpec): number {
+  return layout.height - CRUSADE_VERSE_BOTTOM_MARGIN_PX;
+}
+
 function crusadeVerseStackBottom(layout: LayoutSpec): number {
-  return Math.max(
-    crusadeStackTop() + 80,
-    layout.height - CRUSADE_VERSE_BOTTOM_MARGIN_PX,
-  );
+  return Math.max(crusadeStackTop() + 80, crusadeFrameContentBottom(layout));
+}
+
+export function crusadeBodyStackTop(): number {
+  return CRUSADE_TITLE_TOP_PX + CRUSADE_TITLE_HEIGHT_PX + CRUSADE_BLOCK_GAP_PX;
 }
 
 function crusadeStackTop(): number {
-  return CRUSADE_TITLE_TOP_PX + CRUSADE_TITLE_HEIGHT_PX + CRUSADE_BLOCK_GAP_PX;
+  return crusadeBodyStackTop();
 }
 
 function crusadeMaxStackHeight(layout: LayoutSpec): number {
@@ -225,26 +236,26 @@ function crusadeStackMetrics(
     !showEn || bodyFontPxEn <= 0
       ? 0
       : crusadeBodyBoxHeight(
-          page.textEn,
-          contentW,
-          bodyFontPxEn,
-          typography.lineHeightEn,
-          typography.fontFamilyEn,
-          "en",
-          englishCase,
-        );
+        page.textEn,
+        contentW,
+        bodyFontPxEn,
+        typography.lineHeightEn,
+        typography.fontFamilyEn,
+        "en",
+        englishCase,
+      );
   const hiH =
     !showHi || bodyFontPxHi <= 0
       ? 0
       : crusadeBodyBoxHeight(
-          page.textHi,
-          contentW,
-          bodyFontPxHi,
-          typography.lineHeightHi,
-          typography.fontFamilyHi,
-          "hi",
-          englishCase,
-        );
+        page.textHi,
+        contentW,
+        bodyFontPxHi,
+        typography.lineHeightHi,
+        typography.fontFamilyHi,
+        "hi",
+        englishCase,
+      );
   const gap = enH > 0 && hiH > 0 ? CRUSADE_BLOCK_GAP_PX : 0;
   return { enH, hiH, total: enH + gap + hiH };
 }
@@ -359,25 +370,25 @@ function fitCrusadeStack(
     const enH = !showEn
       ? 0
       : crusadeBodyBoxHeight(
-      page.textEn,
-      contentW,
-      fontEn,
-      lineHeightEn,
-      typography.fontFamilyEn,
-      "en",
-      englishCase,
-    );
+        page.textEn,
+        contentW,
+        fontEn,
+        lineHeightEn,
+        typography.fontFamilyEn,
+        "en",
+        englishCase,
+      );
     const hiH = !showHi
       ? 0
       : crusadeBodyBoxHeight(
-      page.textHi,
-      contentW,
-      fontHi,
-      lineHeightHi,
-      typography.fontFamilyHi,
-      "hi",
-      englishCase,
-    );
+        page.textHi,
+        contentW,
+        fontHi,
+        lineHeightHi,
+        typography.fontFamilyHi,
+        "hi",
+        englishCase,
+      );
     const gap = enH > 0 && hiH > 0 ? CRUSADE_BLOCK_GAP_PX : 0;
     const total = enH + gap + hiH;
     if (total <= maxStackHeight) {
@@ -501,13 +512,13 @@ export function crusadeResolumeRects(
   const hindiAbove = crusadeHindiAbove(languages);
   const stack = hindiAbove
     ? [
-        { script: "hi" as const, height: sizes.hiBodyHeight },
-        { script: "en" as const, height: sizes.enBodyHeight },
-      ]
+      { script: "hi" as const, height: sizes.hiBodyHeight },
+      { script: "en" as const, height: sizes.enBodyHeight },
+    ]
     : [
-        { script: "en" as const, height: sizes.enBodyHeight },
-        { script: "hi" as const, height: sizes.hiBodyHeight },
-      ];
+      { script: "en" as const, height: sizes.enBodyHeight },
+      { script: "hi" as const, height: sizes.hiBodyHeight },
+    ];
   let y = crusadeStackTop();
   const placed = {
     en: { x: contentX, y, width: contentW, height: 0 },
