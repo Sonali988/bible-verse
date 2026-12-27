@@ -192,6 +192,7 @@ export function ResolumeVerseCard({
                 },
               ] as const
             );
+  const legibility = typographyTextShadowStyle(typography);
 
   return (
     <div
@@ -244,7 +245,6 @@ export function ResolumeVerseCard({
           position: "absolute",
           inset: 0,
           zIndex: 1,
-          ...typographyTextShadowStyle(typography),
         }}
       >
         <div
@@ -284,6 +284,7 @@ export function ResolumeVerseCard({
                   lineHeight: part.key === "hi" ? 1.35 : 1.2,
                   textTransform:
                     part.key === "en" ? enBodyTransform : undefined,
+                  ...legibility,
                 }}
               >
                 {part.text}
@@ -305,6 +306,7 @@ export function ResolumeVerseCard({
               ...verseBodyAlignmentStyle(typography, "hi", preferWholeWords),
               fontWeight: 500,
               color: typography.bodyColor,
+              ...legibility,
             }}
           >
             {highlightSegments(
@@ -331,6 +333,7 @@ export function ResolumeVerseCard({
               textTransform: enBodyTransform,
               fontWeight: 500,
               color: typography.bodyColor,
+              ...legibility,
             }}
           >
             {highlightSegments(
