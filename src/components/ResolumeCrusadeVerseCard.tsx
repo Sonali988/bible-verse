@@ -142,6 +142,7 @@ export function ResolumeCrusadeVerseCard({
     titleFontHi,
     titleFontEn,
   ]);
+  const legibility = typographyTextShadowStyle(typography);
 
   return (
     <div
@@ -194,7 +195,6 @@ export function ResolumeCrusadeVerseCard({
           position: "absolute",
           inset: 0,
           zIndex: 1,
-          ...typographyTextShadowStyle(typography),
         }}
       >
         <div
@@ -229,6 +229,7 @@ export function ResolumeCrusadeVerseCard({
                   lineHeight: part.key === "hi" ? 1.25 : 1.15,
                   textTransform:
                     part.key === "en" ? enTextTransform : undefined,
+                  ...legibility,
                 }}
               >
                 {part.text}
@@ -266,6 +267,7 @@ export function ResolumeCrusadeVerseCard({
                   hyphens: "none",
                   fontWeight: 500,
                   color: typography.bodyColor,
+                  ...legibility,
                 }}
               >
                 {highlightSegments(
@@ -294,6 +296,7 @@ export function ResolumeCrusadeVerseCard({
                   hyphens: "none",
                   fontWeight: 500,
                   color: typography.bodyColor,
+                  ...legibility,
                 }}
               >
                 {highlightSegments(

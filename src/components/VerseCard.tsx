@@ -120,6 +120,7 @@ export function VerseCard({
   const blockRects = blockSequence.map((kind) =>
     liveCardRect(layout, kind, verseBlockOrder, crusadeLanguages),
   );
+  const legibility = typographyTextShadowStyle(typography);
 
   return (
     <div
@@ -188,7 +189,6 @@ export function VerseCard({
           boxSizing: "border-box",
           alignSelf: "start",
           justifySelf: "start",
-          ...typographyTextShadowStyle(typography),
           paddingTop: blockRects[0]?.y ?? layout.titleHi.y,
           display: "flex",
           flexDirection: "column",
@@ -219,6 +219,7 @@ export function VerseCard({
                     fontStyle: "normal",
                     color: typography.titleColor,
                     textAlign: typography.titleTextAlign,
+                    ...legibility,
                   }}
                 >
                   {titleHiText}
@@ -245,6 +246,7 @@ export function VerseCard({
                       verseBodyAlignmentStyle(typography, "hi")),
                     fontWeight: 500,
                     color: typography.bodyColor,
+                    ...legibility,
                   }}
                 >
                   {highlightSegments(
@@ -270,6 +272,7 @@ export function VerseCard({
                     fontStyle: "normal",
                     color: typography.titleColor,
                     textAlign: typography.titleTextAlign,
+                    ...legibility,
                   }}
                 >
                   {titleEnText}
@@ -297,6 +300,7 @@ export function VerseCard({
                     verseBodyAlignmentStyle(typography, "en")),
                   fontWeight: 500,
                   color: typography.bodyColor,
+                  ...legibility,
                 }}
               >
                 {highlightSegments(

@@ -98,6 +98,7 @@ export function DeclarationCard({
   const hasRasterBg = Boolean(backgroundDataUrl?.trim());
   const crusadeStrip = variant === "resolume" && mode === "crusade";
   const heading = declarationHeadingLabel(declaration, page.ref);
+  const legibility = typographyTextShadowStyle(typography);
 
   return (
     <div
@@ -154,7 +155,6 @@ export function DeclarationCard({
           position: "absolute",
           inset: 0,
           zIndex: 1,
-          ...typographyTextShadowStyle(typography),
         }}
       >
         <div
@@ -185,6 +185,7 @@ export function DeclarationCard({
               fontFamily: typography.fontFamilyEn,
               fontSize: typography.titleFontPxEn,
               lineHeight: 1.2,
+              ...legibility,
             }}
           >
             {heading}
@@ -236,6 +237,7 @@ export function DeclarationCard({
                           color: typography.bodyColor,
                         }),
                         ...verseBodyEdgePadding(fontPx, script),
+                        ...legibility,
                       }}
                     >
                       <LineText

@@ -66,10 +66,14 @@ function rasterOptions(size: RasterSize, fontEmbedCSS: string | undefined) {
     height: size.height,
     canvasWidth: size.width,
     canvasHeight: size.height,
-    // WebKit cannot use the page's WOFF2 faces inside the SVG snapshot.
-    ...(embed || isWebKit()
+    // WebKit must skip document fonts and rely on decoded SFNT in `fontEmbedCSS`.
+    // Chromium / Edge still paint card text from `document.fonts` when `skipFonts`
+    // is false, while `fontEmbedCSS` covers the SVG foreignObject snapshot.
+    ...(isWebKit()
       ? { fontEmbedCSS: embed ?? "/* no embedded fonts */", skipFonts: true }
-      : {}),
+      : embed
+        ? { fontEmbedCSS: embed }
+        : {}),
   };
 }
 
