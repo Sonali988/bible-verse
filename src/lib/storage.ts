@@ -48,6 +48,10 @@ import {
 } from "./backgroundImageStore";
 import { normalizeSavedSections, type SavedSection } from "./savedSections";
 import { normalizeDeclarationTopics, type DeclarationTopic } from "./declarations";
+import {
+  normalizeBackgroundTreatment,
+  type BackgroundTreatment,
+} from "./cardBackgroundTreatment";
 
 const K_PAGES = "bvc:pages";
 const K_SAVED_SECTIONS = "bvc:savedSections";
@@ -63,6 +67,7 @@ const K_HINDI_SOURCE = "bvc:hindiSourceId";
 const K_ENGLISH_SQLITE_VERSION = "bvc:englishSqliteVersionId";
 const K_BG_DATA_URL = "bvc:bgDataUrl";
 const K_BACKGROUNDS = "bvc:backgrounds";
+const K_BACKGROUND_TREATMENT = "bvc:backgroundTreatment";
 const K_LIVE_OUTPUT_PAGE_ID = "bvc:liveOutputPageId";
 
 export type { BackgroundSlots };
@@ -89,6 +94,8 @@ export type PersistedState = {
   hindiSourceId: HindiSourceId;
   englishSqliteVersionId: EnglishSqliteVersionId;
   backgrounds: BackgroundSlots;
+  /** Blur + color fade over the selected background image. */
+  backgroundTreatment: BackgroundTreatment;
   /** Page id currently sent to the Live output / extended monitor. */
   liveOutputPageId: string | null;
 };
@@ -126,6 +133,7 @@ export function normalizePersisted(raw: {
   hindiSourceId?: unknown;
   englishSqliteVersionId?: unknown;
   backgrounds?: unknown;
+  backgroundTreatment?: unknown;
   liveOutputPageId?: unknown;
   savedSections?: unknown;
   declarationTopics?: unknown;
@@ -181,6 +189,10 @@ export function normalizePersisted(raw: {
       ? normalizeCrusadeLanguages(raw.crusadeLanguages)
       : undefined;
   const backgrounds = normalizeBackgroundSlots(raw.backgrounds);
+  const backgroundTreatment =
+    raw.backgroundTreatment !== undefined
+      ? normalizeBackgroundTreatment(raw.backgroundTreatment)
+      : undefined;
   const liveOutputPageId = normalizeLiveOutputPageId(raw.liveOutputPageId);
   const savedSections =
     raw.savedSections !== undefined
@@ -208,6 +220,7 @@ export function normalizePersisted(raw: {
     hindiSourceId,
     englishSqliteVersionId,
     backgrounds,
+    backgroundTreatment,
     liveOutputPageId,
   };
 }
@@ -336,6 +349,9 @@ export function loadPersisted(): Partial<PersistedState> {
       localStorage.getItem(K_DECLARATION_TOPICS) ?? "null",
     );
     const meta = loadBackgroundSlotsMeta();
+    const backgroundTreatmentRaw = JSON.parse(
+      localStorage.getItem(K_BACKGROUND_TREATMENT) ?? "null",
+    );
 
     return normalizePersisted({
       pages: pagesRaw,
@@ -356,6 +372,7 @@ export function loadPersisted(): Partial<PersistedState> {
         crusadeLanguagesRaw != null ? crusadeLanguagesRaw : undefined,
       hindiSourceId: hindiSourceRaw,
       backgrounds: normalizeBackgroundSlots({ selectedIndex: meta.selectedIndex }),
+      backgroundTreatment: backgroundTreatmentRaw,
       liveOutputPageId: liveOutputPageIdRaw,
     });
   } catch {
@@ -384,6 +401,10 @@ export function savePersistedLocal(state: PersistedState): void {
   localStorage.setItem(
     K_ENGLISH_SQLITE_VERSION,
     state.englishSqliteVersionId,
+  );
+  localStorage.setItem(
+    K_BACKGROUND_TREATMENT,
+    JSON.stringify(state.backgroundTreatment),
   );
   if (state.liveOutputPageId) {
     localStorage.setItem(K_LIVE_OUTPUT_PAGE_ID, state.liveOutputPageId);

@@ -29,6 +29,10 @@ import {
   subscribeLivePresent,
 } from "./lib/livePresent";
 import {
+  normalizeBackgroundTreatment,
+  type BackgroundTreatment,
+} from "./lib/cardBackgroundTreatment";
+import {
   defaultBackgroundSlots,
   selectedBackgroundUrl,
   type BackgroundSlots,
@@ -52,6 +56,10 @@ export default function App({
   const [backgrounds, setBackgrounds] = useState<BackgroundSlots>(
     () => persisted.backgrounds ?? defaultBackgroundSlots(),
   );
+  const [backgroundTreatment, setBackgroundTreatment] =
+    useState<BackgroundTreatment>(() =>
+      normalizeBackgroundTreatment(persisted.backgroundTreatment),
+    );
   const [liveOutputPageId, setLiveOutputPageId] = useState<string | null>(
     () => persisted.liveOutputPageId ?? loadLiveOutputPageId(),
   );
@@ -197,9 +205,10 @@ export default function App({
       hindiSourceId: bible.hindiSourceId,
       englishSqliteVersionId: bible.englishVersionId,
       backgrounds,
+      backgroundTreatment,
       liveOutputPageId,
     }),
-    [queue.pages, queue.savedSections, declarationTopics, design.cardLayout, design.typography, design.resolumeLayout, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, design.crusadeLanguages, bible.hindiSourceId, bible.englishVersionId, backgrounds, liveOutputPageId],
+    [queue.pages, queue.savedSections, declarationTopics, design.cardLayout, design.typography, design.resolumeLayout, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, design.crusadeLanguages, bible.hindiSourceId, bible.englishVersionId, backgrounds, backgroundTreatment, liveOutputPageId],
   );
 
   const { sharedSaveState, bgSaveWarning, setBgSaveWarning } = useAppPersistence(
@@ -215,13 +224,14 @@ export default function App({
       typography: design.typography,
       resolumeTypography: design.resolumeTypography,
       backgroundDataUrl: cardBackgroundUrl,
+      backgroundTreatment,
       englishLabel: bible.englishLabel,
       hindiLabel: bible.hindiLabel,
       verseBlockOrder: design.verseBlockOrder,
       crusadeEnglishCase: design.crusadeEnglishCase,
       crusadeLanguages: design.crusadeLanguages,
     }),
-    [design.cardLayout, design.resolumeLayout, design.typography, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, design.crusadeLanguages, cardBackgroundUrl, bible.englishLabel, bible.hindiLabel],
+    [design.cardLayout, design.resolumeLayout, design.typography, design.resolumeTypography, design.verseBlockOrder, design.crusadeEnglishCase, design.crusadeLanguages, cardBackgroundUrl, backgroundTreatment, bible.englishLabel, bible.hindiLabel],
   );
 
   const cardExport = useCardExport(exportHostProps);
@@ -315,6 +325,8 @@ export default function App({
           bgSaveWarning={bgSaveWarning}
           sharedStorage={sharedStorage}
           backgrounds={backgrounds}
+          backgroundTreatment={backgroundTreatment}
+          onBackgroundTreatmentChange={setBackgroundTreatment}
           bundledStatus={bible.bundledStatus}
           englishLabel={bible.englishLabel}
           hindiLabel={bible.hindiLabel}
@@ -422,6 +434,7 @@ export default function App({
                 typography={design.typography}
                 resolumeTypography={design.resolumeTypography}
                 cardBackgroundUrl={cardBackgroundUrl}
+                backgroundTreatment={backgroundTreatment}
                 englishLabel={bible.englishLabel}
                 hindiLabel={bible.hindiLabel}
                 verseBlockOrder={design.verseBlockOrder}

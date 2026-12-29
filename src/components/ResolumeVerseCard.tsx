@@ -1,15 +1,13 @@
+import { Fragment, type CSSProperties } from "react";
 import {
-  Fragment,
-  useLayoutEffect,
-  useState,
-  type CSSProperties,
-} from "react";
-import {
-  DEFAULT_CARD_BACKGROUND_COLOR,
   type LayoutSpec,
   type TypographySpec,
   type VersePage,
 } from "../bible/types";
+import {
+  DEFAULT_BACKGROUND_TREATMENT,
+  type BackgroundTreatment,
+} from "../lib/cardBackgroundTreatment";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { highlightSegments } from "../lib/highlightSegments";
 import {
@@ -33,12 +31,14 @@ import {
   resolumeTitleEdgePadding,
   verseBodyEdgePadding,
 } from "../lib/verseBoxStyle";
+import { VerseCardBackground } from "./VerseCardBackground";
 
 export type ResolumeVerseCardProps = {
   layout: LayoutSpec;
   typography: TypographySpec;
   page: VersePage;
   backgroundDataUrl: string | null;
+  backgroundTreatment?: BackgroundTreatment;
   versionLabelEn: string;
   versionLabelHi: string;
   verseBlockOrder?: VerseBlockOrder;
@@ -81,18 +81,13 @@ export function ResolumeVerseCard({
   typography,
   page,
   backgroundDataUrl,
+  backgroundTreatment = DEFAULT_BACKGROUND_TREATMENT,
   versionLabelEn,
   versionLabelHi,
   verseBlockOrder = "hi-first",
   crusadeEnglishCase = "all-caps",
   crusadeLanguages = "en-first",
 }: ResolumeVerseCardProps) {
-  const [bgLoadFailed, setBgLoadFailed] = useState(false);
-
-  useLayoutEffect(() => {
-    setBgLoadFailed(false);
-  }, [backgroundDataUrl]);
-
   if (page.declaration) {
     return (
       <DeclarationCard
@@ -100,6 +95,7 @@ export function ResolumeVerseCard({
         typography={typography}
         page={page}
         backgroundDataUrl={backgroundDataUrl}
+        backgroundTreatment={backgroundTreatment}
         variant="resolume"
         verseBlockOrder={verseBlockOrder}
         crusadeLanguages={crusadeLanguages}
@@ -115,6 +111,7 @@ export function ResolumeVerseCard({
         typography={typography}
         page={page}
         backgroundDataUrl={backgroundDataUrl}
+        backgroundTreatment={backgroundTreatment}
         versionLabelEn={versionLabelEn}
         versionLabelHi={versionLabelHi}
         crusadeEnglishCase={crusadeEnglishCase}
@@ -122,8 +119,6 @@ export function ResolumeVerseCard({
       />
     );
   }
-
-  const hasRasterBg = Boolean(backgroundDataUrl?.trim());
   const combinedTitle = layout.titleHi;
   const hiTitle = verseTitleHi(page, versionLabelHi);
   const enTitle = verseTitleEn(page, versionLabelEn);
@@ -205,39 +200,11 @@ export function ResolumeVerseCard({
         color: "#ffffff",
       }}
     >
-      {hasRasterBg && !bgLoadFailed ? (
-        <img
-          alt=""
-          role="presentation"
-          className="verse-card-bg"
-          key={backgroundDataUrl}
-          src={backgroundDataUrl!}
-          draggable={false}
-          decoding="sync"
-          loading="eager"
-          onError={() => setBgLoadFailed(true)}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: "left top",
-            userSelect: "none",
-            pointerEvents: "none",
-          }}
-        />
-      ) : (
-        <div
-          className="verse-card-bg"
-          aria-hidden
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: DEFAULT_CARD_BACKGROUND_COLOR,
-          }}
-        />
-      )}
+      <VerseCardBackground
+        backgroundDataUrl={backgroundDataUrl}
+        treatment={backgroundTreatment}
+        variant="absolute"
+      />
 
       <div
         className="verse-card-content verse-card-content--resolume"

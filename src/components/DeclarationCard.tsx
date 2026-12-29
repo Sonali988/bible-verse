@@ -1,10 +1,13 @@
-import { useLayoutEffect, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import {
-  DEFAULT_CARD_BACKGROUND_COLOR,
   type LayoutSpec,
   type TypographySpec,
   type VersePage,
 } from "../bible/types";
+import {
+  DEFAULT_BACKGROUND_TREATMENT,
+  type BackgroundTreatment,
+} from "../lib/cardBackgroundTreatment";
 import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import { typographyTextShadowStyle } from "../lib/cardTextShadow";
 import type { CrusadeLanguages } from "../lib/crusadeLanguages";
@@ -30,12 +33,14 @@ import {
   resolumeTitleEdgePadding,
   verseBodyEdgePadding,
 } from "../lib/verseBoxStyle";
+import { VerseCardBackground } from "./VerseCardBackground";
 
 type Props = {
   layout: LayoutSpec;
   typography: TypographySpec;
   page: VersePage;
   backgroundDataUrl: string | null;
+  backgroundTreatment?: BackgroundTreatment;
   variant: DeclarationVariant;
   verseBlockOrder: VerseBlockOrder;
   crusadeLanguages: CrusadeLanguages;
@@ -69,16 +74,12 @@ export function DeclarationCard({
   typography,
   page,
   backgroundDataUrl,
+  backgroundTreatment = DEFAULT_BACKGROUND_TREATMENT,
   variant,
   verseBlockOrder,
   crusadeLanguages,
   crusadeEnglishCase,
 }: Props) {
-  const [bgLoadFailed, setBgLoadFailed] = useState(false);
-  useLayoutEffect(() => {
-    setBgLoadFailed(false);
-  }, [backgroundDataUrl]);
-
   const declaration = page.declaration;
   if (!declaration) return null;
   const mode = declarationMode(verseBlockOrder);
@@ -95,7 +96,6 @@ export function DeclarationCard({
   const englishCase = variant === "live" ? "sentence" : crusadeEnglishCase;
   const blockFontPx = Math.max(typography.bodyFontPxHi, typography.bodyFontPxEn);
   const gaps = declarationGaps(blockFontPx);
-  const hasRasterBg = Boolean(backgroundDataUrl?.trim());
   const crusadeStrip = variant === "resolume" && mode === "crusade";
   const heading = declarationHeadingLabel(declaration, page.ref);
   const legibility = typographyTextShadowStyle(typography);
@@ -115,39 +115,12 @@ export function DeclarationCard({
         color: "#ffffff",
       }}
     >
-      {hasRasterBg && !bgLoadFailed ? (
-        <img
-          alt=""
-          role="presentation"
-          className="verse-card-bg"
-          key={backgroundDataUrl}
-          src={backgroundDataUrl!}
-          draggable={false}
-          decoding="sync"
-          loading="eager"
-          onError={() => setBgLoadFailed(true)}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: crusadeStrip ? "center" : "left top",
-            userSelect: "none",
-            pointerEvents: "none",
-          }}
-        />
-      ) : (
-        <div
-          className="verse-card-bg"
-          aria-hidden
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: DEFAULT_CARD_BACKGROUND_COLOR,
-          }}
-        />
-      )}
+      <VerseCardBackground
+        backgroundDataUrl={backgroundDataUrl}
+        treatment={backgroundTreatment}
+        variant="absolute"
+        objectPosition={crusadeStrip ? "center" : "left top"}
+      />
 
       <div
         className="verse-card-content verse-card-content--declaration"

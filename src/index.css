@@ -1307,6 +1307,12 @@ textarea {
   color-scheme: light;
 }
 
+.bg-treatment {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
 /* `overflow: clip` paints as an empty box inside Safari's SVG foreignObject. */
 .export-card-snapshot .verse-body-box {
   overflow: hidden;

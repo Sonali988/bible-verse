@@ -1,14 +1,13 @@
+import type { CSSProperties } from "react";
 import {
-  useLayoutEffect,
-  useState,
-  type CSSProperties,
-} from "react";
-import {
-  DEFAULT_CARD_BACKGROUND_COLOR,
   type LayoutSpec,
   type TypographySpec,
   type VersePage,
 } from "../bible/types";
+import {
+  DEFAULT_BACKGROUND_TREATMENT,
+  type BackgroundTreatment,
+} from "../lib/cardBackgroundTreatment";
 import {
   isSingleLanguageOrder,
   liveCardBlockSequence,
@@ -23,12 +22,14 @@ import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { highlightSegments } from "../lib/highlightSegments";
 import { typographyTextShadowStyle } from "../lib/cardTextShadow";
 import { verseBodyEdgePadding, liveHindiTitleEdgePadding } from "../lib/verseBoxStyle";
+import { VerseCardBackground } from "./VerseCardBackground";
 
 export type VerseCardProps = {
   layout: LayoutSpec;
   typography: TypographySpec;
   page: VersePage;
   backgroundDataUrl: string | null;
+  backgroundTreatment?: BackgroundTreatment;
   versionLabelEn: string;
   versionLabelHi: string;
   verseBlockOrder?: VerseBlockOrder;
@@ -79,17 +80,12 @@ export function VerseCard({
   typography,
   page,
   backgroundDataUrl,
+  backgroundTreatment = DEFAULT_BACKGROUND_TREATMENT,
   versionLabelEn,
   versionLabelHi,
   verseBlockOrder = "hi-first",
   crusadeLanguages = "hi-first",
 }: VerseCardProps) {
-  const [bgLoadFailed, setBgLoadFailed] = useState(false);
-
-  useLayoutEffect(() => {
-    setBgLoadFailed(false);
-  }, [backgroundDataUrl]);
-
   if (page.declaration) {
     return (
       <DeclarationCard
@@ -97,6 +93,7 @@ export function VerseCard({
         typography={typography}
         page={page}
         backgroundDataUrl={backgroundDataUrl}
+        backgroundTreatment={backgroundTreatment}
         variant="live"
         verseBlockOrder={verseBlockOrder}
         crusadeLanguages={crusadeLanguages}
@@ -104,8 +101,6 @@ export function VerseCard({
       />
     );
   }
-
-  const hasRasterBg = Boolean(backgroundDataUrl?.trim());
 
   const titleHiText = verseTitleHi(page, versionLabelHi);
   const titleEnText = verseTitleEn(page, versionLabelEn);
@@ -135,50 +130,11 @@ export function VerseCard({
         color: "#ffffff",
       }}
     >
-      {hasRasterBg && !bgLoadFailed ? (
-        <img
-          alt=""
-          role="presentation"
-          className="verse-card-bg"
-          key={backgroundDataUrl}
-          src={backgroundDataUrl!}
-          draggable={false}
-          decoding="sync"
-          loading="eager"
-          onError={() => setBgLoadFailed(true)}
-          style={{
-            gridRow: 1,
-            gridColumn: 1,
-            width: "100%",
-            height: "100%",
-            minWidth: 0,
-            minHeight: 0,
-            alignSelf: "stretch",
-            justifySelf: "stretch",
-            objectFit: "cover",
-            objectPosition: "left top",
-            userSelect: "none",
-            pointerEvents: "none",
-          }}
-        />
-      ) : (
-        <div
-          className="verse-card-bg"
-          aria-hidden
-          style={{
-            gridRow: 1,
-            gridColumn: 1,
-            width: "100%",
-            height: "100%",
-            minWidth: 0,
-            minHeight: 0,
-            alignSelf: "stretch",
-            justifySelf: "stretch",
-            overflow: "hidden",
-            background: DEFAULT_CARD_BACKGROUND_COLOR,
-          }}
-        />
-      )}
+      <VerseCardBackground
+        backgroundDataUrl={backgroundDataUrl}
+        treatment={backgroundTreatment}
+        variant="grid"
+      />
       <div
         className="verse-card-content"
         style={{
