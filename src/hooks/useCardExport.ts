@@ -16,6 +16,7 @@ import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import type { CrusadeLanguages } from "../lib/crusadeLanguages";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 import type { LayoutSpec, TypographySpec } from "../bible/types";
+import type { BackgroundTreatment } from "../lib/cardBackgroundTreatment";
 
 export type ManualDownload = { filename: string; url: string };
 
@@ -25,6 +26,7 @@ type ExportHostProps = {
   typography: TypographySpec;
   resolumeTypography: TypographySpec;
   backgroundDataUrl: string | null;
+  backgroundTreatment: BackgroundTreatment;
   englishLabel: string;
   hindiLabel: string;
   verseBlockOrder: VerseBlockOrder;
@@ -73,6 +75,7 @@ export function useCardExport(hostProps: ExportHostProps) {
       typography: hostProps.typography,
       resolumeTypography: hostProps.resolumeTypography,
       backgroundDataUrl: hostProps.backgroundDataUrl,
+      backgroundTreatment: hostProps.backgroundTreatment,
       englishLabel: hostProps.englishLabel,
       labelHi: hostProps.hindiLabel,
       verseBlockOrder: hostProps.verseBlockOrder,

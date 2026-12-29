@@ -355,6 +355,7 @@ export default function LivePreviewPage() {
                 layout={snapshot.cardLayout}
                 typography={snapshot.typography}
                 backgroundDataUrl={backgroundUrl}
+                backgroundTreatment={snapshot.backgroundTreatment}
                 versionLabelEn={snapshot.englishLabel}
                 versionLabelHi={snapshot.hindiLabel}
                 verseBlockOrder={snapshot.verseBlockOrder}

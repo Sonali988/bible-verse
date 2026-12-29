@@ -36,6 +36,11 @@ import {
   normalizeCrusadeLanguages,
   type CrusadeLanguages,
 } from "../lib/crusadeLanguages";
+import {
+  DEFAULT_BACKGROUND_TREATMENT,
+  normalizeBackgroundTreatment,
+  type BackgroundTreatment,
+} from "../lib/cardBackgroundTreatment";
 
 export type LiveWorkspaceSnapshot = {
   pages: VersePage[];
@@ -44,6 +49,7 @@ export type LiveWorkspaceSnapshot = {
   verseBlockOrder: VerseBlockOrder;
   crusadeLanguages: CrusadeLanguages;
   backgrounds: BackgroundSlots;
+  backgroundTreatment: BackgroundTreatment;
   liveOutputPageId: string | null;
   englishLabel: string;
   hindiLabel: string;
@@ -66,6 +72,9 @@ function snapshotFromPartial(
       partial.crusadeLanguages ?? DEFAULT_CRUSADE_LANGUAGES,
     ),
     backgrounds,
+    backgroundTreatment: normalizeBackgroundTreatment(
+      partial.backgroundTreatment ?? DEFAULT_BACKGROUND_TREATMENT,
+    ),
     liveOutputPageId,
     englishLabel:
       pages.find((p) => p.versionLabelEn)?.versionLabelEn ?? "English",

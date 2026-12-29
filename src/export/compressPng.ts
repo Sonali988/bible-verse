@@ -65,7 +65,7 @@ function chunkBytes(type: string, data: Uint8Array): Uint8Array {
 }
 
 /** Re-deflate PNG IDAT at max zlib level; drop ancillary chunks. Lossless. */
-export function recompressPngBytes(bytes: Uint8Array): Uint8Array {
+function recompressPngBytes(bytes: Uint8Array): Uint8Array {
   if (bytes.length < 8) return bytes;
   for (let i = 0; i < 8; i++) {
     if (bytes[i] !== PNG_SIGNATURE[i]) return bytes;

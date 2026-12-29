@@ -8,7 +8,9 @@ import {
   type HindiSourceId,
 } from "../config/hindiSources";
 import type { SavedSection } from "../lib/savedSections";
+import type { BackgroundTreatment } from "../lib/cardBackgroundTreatment";
 import { BACKGROUND_SLOT_COUNT, type BackgroundSlots } from "../lib/storage";
+import { BackgroundTreatmentControls } from "./BackgroundTreatmentControls";
 import type { DeclarationTopic } from "../lib/declarations";
 import { DeclarationsPanel } from "./DeclarationsPanel";
 import type { DeclarationTopicDraft } from "./DeclarationTopicModal";
@@ -22,6 +24,10 @@ type Props = {
   bgSaveWarning: string | null;
   sharedStorage: boolean;
   backgrounds: BackgroundSlots;
+  backgroundTreatment: BackgroundTreatment;
+  onBackgroundTreatmentChange: (
+    fn: (prev: BackgroundTreatment) => BackgroundTreatment,
+  ) => void;
   bundledStatus: BundledStatus;
   englishLabel: string;
   hindiLabel: string;
@@ -63,6 +69,8 @@ export function DataPanelSidebar({
   bgSaveWarning,
   sharedStorage,
   backgrounds,
+  backgroundTreatment,
+  onBackgroundTreatmentChange,
   bundledStatus,
   englishLabel,
   hindiLabel,
@@ -221,6 +229,10 @@ export function DataPanelSidebar({
                 );
               })}
             </div>
+            <BackgroundTreatmentControls
+              value={backgroundTreatment}
+              onChange={onBackgroundTreatmentChange}
+            />
             {bgSaveWarning && <p className="warn">{bgSaveWarning}</p>}
           </section>
 

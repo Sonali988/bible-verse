@@ -14,7 +14,7 @@ function labelAbbrev(label: string): string {
   return (trimmed || "xx").toLowerCase();
 }
 
-export function versionFileSuffix(
+function versionFileSuffix(
   englishLabel: string,
   hindiLabel: string,
   verseBlockOrder: VerseBlockOrder,
@@ -29,9 +29,6 @@ export function versionFileSuffix(
   return stack === "en-first" ? `${en}-${hi}` : `${hi}-${en}`;
 }
 
-/** @deprecated Use {@link versionFileSuffix} — versions are now at the end of the name. */
-export const versionFilePrefix = versionFileSuffix;
-
 export function datedZipFileName(suffix: string): string {
   const d = new Date();
   const yyyy = d.getFullYear();
@@ -40,7 +37,7 @@ export function datedZipFileName(suffix: string): string {
   return `${yyyy}-${mm}-${dd}-${suffix}.zip`;
 }
 
-export function exportPngFileName(
+function exportPngFileName(
   page: VersePage,
   variant: ExportVariant,
   fallbackEnglishLabel: string,

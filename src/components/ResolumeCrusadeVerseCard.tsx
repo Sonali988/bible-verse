@@ -1,10 +1,13 @@
-import { Fragment, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
+import { Fragment, useMemo, type CSSProperties } from "react";
 import {
-  DEFAULT_CARD_BACKGROUND_COLOR,
   type LayoutSpec,
   type TypographySpec,
   type VersePage,
 } from "../bible/types";
+import {
+  DEFAULT_BACKGROUND_TREATMENT,
+  type BackgroundTreatment,
+} from "../lib/cardBackgroundTreatment";
 import {
   crusadeEnglishBodyTransform,
   type CrusadeEnglishCase,
@@ -24,12 +27,14 @@ import { typographyTextShadowStyle } from "../lib/cardTextShadow";
 import { highlightSegments } from "../lib/highlightSegments";
 import { verseTitleEn, verseTitleHi } from "../lib/verseTitles";
 import { absoluteTextBox } from "../lib/verseBoxStyle";
+import { VerseCardBackground } from "./VerseCardBackground";
 
 export type ResolumeCrusadeVerseCardProps = {
   layout: LayoutSpec;
   typography: TypographySpec;
   page: VersePage;
   backgroundDataUrl: string | null;
+  backgroundTreatment?: BackgroundTreatment;
   versionLabelEn: string;
   versionLabelHi: string;
   crusadeEnglishCase: CrusadeEnglishCase;
@@ -55,18 +60,12 @@ export function ResolumeCrusadeVerseCard({
   typography,
   page,
   backgroundDataUrl,
+  backgroundTreatment = DEFAULT_BACKGROUND_TREATMENT,
   versionLabelEn,
   versionLabelHi,
   crusadeEnglishCase,
   crusadeLanguages = "en-first",
 }: ResolumeCrusadeVerseCardProps) {
-  const [bgLoadFailed, setBgLoadFailed] = useState(false);
-
-  useLayoutEffect(() => {
-    setBgLoadFailed(false);
-  }, [backgroundDataUrl]);
-
-  const hasRasterBg = Boolean(backgroundDataUrl?.trim());
   const showEn = crusadeShowsEnglish(crusadeLanguages);
   const showHi = crusadeShowsHindi(crusadeLanguages);
   const hindiAbove = crusadeHindiAbove(crusadeLanguages);
@@ -155,39 +154,12 @@ export function ResolumeCrusadeVerseCard({
         color: "#ffffff",
       }}
     >
-      {hasRasterBg && !bgLoadFailed ? (
-        <img
-          alt=""
-          role="presentation"
-          className="verse-card-bg"
-          key={backgroundDataUrl}
-          src={backgroundDataUrl!}
-          draggable={false}
-          decoding="sync"
-          loading="eager"
-          onError={() => setBgLoadFailed(true)}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: "center",
-            userSelect: "none",
-            pointerEvents: "none",
-          }}
-        />
-      ) : (
-        <div
-          className="verse-card-bg"
-          aria-hidden
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: DEFAULT_CARD_BACKGROUND_COLOR,
-          }}
-        />
-      )}
+      <VerseCardBackground
+        backgroundDataUrl={backgroundDataUrl}
+        treatment={backgroundTreatment}
+        variant="absolute"
+        objectPosition="center"
+      />
 
       <div
         className="verse-card-content verse-card-content--crusade"

@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { LayoutSpec, TypographySpec, VersePage } from "../bible/types";
 import type { CrusadeLanguages } from "../lib/crusadeLanguages";
+import {
+  DEFAULT_BACKGROUND_TREATMENT,
+  type BackgroundTreatment,
+} from "../lib/cardBackgroundTreatment";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 import { LiveCardStage } from "./LiveCardStage";
 
@@ -9,6 +13,7 @@ type Props = {
   layout: LayoutSpec;
   typography: TypographySpec;
   backgroundDataUrl: string | null;
+  backgroundTreatment?: BackgroundTreatment;
   versionLabelEn: string;
   versionLabelHi: string;
   verseBlockOrder: VerseBlockOrder;
@@ -22,6 +27,7 @@ export function LiveStageOutput({
   layout,
   typography,
   backgroundDataUrl,
+  backgroundTreatment = DEFAULT_BACKGROUND_TREATMENT,
   versionLabelEn,
   versionLabelHi,
   verseBlockOrder,
@@ -60,6 +66,7 @@ export function LiveStageOutput({
           layout={layout}
           typography={typography}
           backgroundDataUrl={backgroundDataUrl}
+          backgroundTreatment={backgroundTreatment}
           versionLabelEn={versionLabelEn}
           versionLabelHi={versionLabelHi}
           verseBlockOrder={verseBlockOrder}

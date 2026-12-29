@@ -31,6 +31,10 @@ import {
 } from "../config/englishSqliteVersions";
 import { normalizeHindiSourceId } from "../config/hindiSources";
 import { defaultBackgroundSlots } from "./backgroundSlots";
+import {
+  DEFAULT_BACKGROUND_TREATMENT,
+  normalizeBackgroundTreatment,
+} from "./cardBackgroundTreatment";
 
 export const LIVE_PREVIEW_PATH = "/live";
 export const LIVE_OUTPUT_PATH = "/live/output";
@@ -100,6 +104,9 @@ function buildPersistedForRemote(
       partial.englishSqliteVersionId,
     ),
     backgrounds: partial.backgrounds ?? defaultBackgroundSlots(),
+    backgroundTreatment: normalizeBackgroundTreatment(
+      partial.backgroundTreatment ?? DEFAULT_BACKGROUND_TREATMENT,
+    ),
     liveOutputPageId,
     savedSections: partial.savedSections ?? [],
     declarationTopics: partial.declarationTopics ?? [],

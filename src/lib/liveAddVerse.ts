@@ -12,6 +12,10 @@ import {
 import { normalizeEnglishSqliteVersionId } from "../config/englishSqliteVersions";
 import { normalizeHindiSourceId } from "../config/hindiSources";
 import { defaultBackgroundSlots } from "./backgroundSlots";
+import {
+  DEFAULT_BACKGROUND_TREATMENT,
+  normalizeBackgroundTreatment,
+} from "./cardBackgroundTreatment";
 import { computeAutoFitBodyFontOverrides } from "./fitVerseBodyFont";
 import { newId } from "./id";
 import { notifyLivePresentRefresh } from "./livePresent";
@@ -62,6 +66,9 @@ function toPersistedState(
       partial.englishSqliteVersionId,
     ),
     backgrounds: partial.backgrounds ?? defaultBackgroundSlots(),
+    backgroundTreatment: normalizeBackgroundTreatment(
+      partial.backgroundTreatment ?? DEFAULT_BACKGROUND_TREATMENT,
+    ),
     liveOutputPageId,
     savedSections: partial.savedSections ?? [],
     declarationTopics: partial.declarationTopics ?? [],

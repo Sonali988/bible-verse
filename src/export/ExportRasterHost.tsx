@@ -10,6 +10,7 @@ import { VerseCard } from "../components/VerseCard";
 import { ResolumeVerseCard } from "../components/ResolumeVerseCard";
 import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import type { CrusadeLanguages } from "../lib/crusadeLanguages";
+import type { BackgroundTreatment } from "../lib/cardBackgroundTreatment";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 import type { ExportVariant } from "./exportVariant";
 import type { PngLayoutSize } from "./renderPng";
@@ -20,6 +21,7 @@ export type ExportRasterProps = {
   typography: TypographySpec;
   resolumeTypography: TypographySpec;
   backgroundDataUrl: string | null;
+  backgroundTreatment: BackgroundTreatment;
   englishLabel: string;
   labelHi: string;
   verseBlockOrder: VerseBlockOrder;
@@ -94,6 +96,7 @@ export class ExportRasterHost {
             )}
             page={page}
             backgroundDataUrl={props.backgroundDataUrl}
+            backgroundTreatment={props.backgroundTreatment}
             versionLabelEn={page.versionLabelEn ?? props.englishLabel}
             versionLabelHi={page.versionLabelHi ?? props.labelHi}
             verseBlockOrder={props.verseBlockOrder}
@@ -111,6 +114,7 @@ export class ExportRasterHost {
             )}
             page={page}
             backgroundDataUrl={props.backgroundDataUrl}
+            backgroundTreatment={props.backgroundTreatment}
             versionLabelEn={page.versionLabelEn ?? props.englishLabel}
             versionLabelHi={page.versionLabelHi ?? props.labelHi}
             verseBlockOrder={props.verseBlockOrder}

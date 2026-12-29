@@ -13,6 +13,7 @@ import { formatReference } from "../lib/referenceParser";
 import type { PreviewScrollTarget } from "../lib/previewScroll";
 import type { CrusadeEnglishCase } from "../lib/crusadeEnglishCase";
 import type { CrusadeLanguages } from "../lib/crusadeLanguages";
+import type { BackgroundTreatment } from "../lib/cardBackgroundTreatment";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 
 type Props = {
@@ -25,6 +26,7 @@ type Props = {
   typography: TypographySpec;
   resolumeTypography: TypographySpec;
   cardBackgroundUrl: string | null;
+  backgroundTreatment: BackgroundTreatment;
   englishLabel: string;
   hindiLabel: string;
   verseBlockOrder: VerseBlockOrder;
@@ -51,6 +53,7 @@ export function CardPreviewSection({
   typography,
   resolumeTypography,
   cardBackgroundUrl,
+  backgroundTreatment,
   englishLabel,
   hindiLabel,
   verseBlockOrder,
@@ -137,6 +140,7 @@ export function CardPreviewSection({
                         typography={mergePageTypography(typography, p)}
                         page={p}
                         backgroundDataUrl={cardBackgroundUrl}
+                        backgroundTreatment={backgroundTreatment}
                         versionLabelEn={p.versionLabelEn ?? englishLabel}
                         versionLabelHi={p.versionLabelHi ?? hindiLabel}
                         verseBlockOrder={verseBlockOrder}
@@ -215,6 +219,7 @@ export function CardPreviewSection({
                         )}
                         page={p}
                         backgroundDataUrl={cardBackgroundUrl}
+                        backgroundTreatment={backgroundTreatment}
                         versionLabelEn={p.versionLabelEn ?? englishLabel}
                         versionLabelHi={p.versionLabelHi ?? hindiLabel}
                         verseBlockOrder={verseBlockOrder}

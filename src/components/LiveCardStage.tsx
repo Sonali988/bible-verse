@@ -6,6 +6,10 @@ import {
   type VersePage,
 } from "../bible/types";
 import type { CrusadeLanguages } from "../lib/crusadeLanguages";
+import {
+  DEFAULT_BACKGROUND_TREATMENT,
+  type BackgroundTreatment,
+} from "../lib/cardBackgroundTreatment";
 import type { VerseBlockOrder } from "../lib/verseBlockOrder";
 import { VerseCard } from "./VerseCard";
 
@@ -14,6 +18,7 @@ type Props = {
   layout: LayoutSpec;
   typography: TypographySpec;
   backgroundDataUrl: string | null;
+  backgroundTreatment?: BackgroundTreatment;
   versionLabelEn: string;
   versionLabelHi: string;
   verseBlockOrder: VerseBlockOrder;
@@ -32,6 +37,7 @@ export function LiveCardStage({
   layout,
   typography,
   backgroundDataUrl,
+  backgroundTreatment = DEFAULT_BACKGROUND_TREATMENT,
   versionLabelEn,
   versionLabelHi,
   verseBlockOrder,
@@ -69,6 +75,7 @@ export function LiveCardStage({
           typography={effective}
           page={page}
           backgroundDataUrl={backgroundDataUrl}
+          backgroundTreatment={backgroundTreatment}
           versionLabelEn={page.versionLabelEn ?? versionLabelEn}
           versionLabelHi={page.versionLabelHi ?? versionLabelHi}
           verseBlockOrder={verseBlockOrder}
