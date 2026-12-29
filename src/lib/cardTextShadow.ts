@@ -4,39 +4,17 @@ import type { TypographySpec } from "../bible/types";
 /** Legibility presets for title + verse body on light or busy backgrounds. */
 export type CardTextShadow = "none" | "cloudy" | "readable" | "lift" | "strong";
 
-export const DEFAULT_TEXT_SHADOW_COLOR = "#ffffff";
+export const DEFAULT_TEXT_SHADOW_COLOR = "#000000";
 
 export const CARD_TEXT_SHADOW_OPTIONS: {
   value: CardTextShadow;
   label: string;
-  hint: string;
 }[] = [
-  {
-    value: "none",
-    label: "None",
-    hint: "No shadow (best on dark backgrounds).",
-  },
-  {
-    value: "cloudy",
-    label: "Cloudy glow (Recommended)",
-    hint:
-      "Wide soft halo using your shadow color — use dark blue or black behind white text on light plates.",
-  },
-  {
-    value: "readable",
-    label: "Tighter halo",
-    hint: "Smaller glow; good when cloudy feels too heavy.",
-  },
-  {
-    value: "lift",
-    label: "Lifted (logo style)",
-    hint: "Hard offset shadow like channel logos.",
-  },
-  {
-    value: "strong",
-    label: "Strong edge",
-    hint: "Thin outline plus glow for very busy frames.",
-  },
+  { value: "none", label: "None" },
+  { value: "cloudy", label: "Cloudy glow (Recommended)" },
+  { value: "readable", label: "Tighter halo" },
+  { value: "lift", label: "Lifted (logo style)" },
+  { value: "strong", label: "Strong edge" },
 ];
 
 export function isCardTextShadow(raw: unknown): raw is CardTextShadow {
@@ -77,7 +55,7 @@ function shadowRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-export function cardTextShadowCss(
+function cardTextShadowCss(
   preset: CardTextShadow,
   shadowColor: string,
 ): string | undefined {

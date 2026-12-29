@@ -5,6 +5,7 @@ import type { ExportVariant } from "./exportVariant";
 import { isWebKit } from "./browser";
 import { buildFontEmbedCss, ensureCardFontsReady, getBaseCardFontEmbedCss } from "./exportFonts";
 import { compactPngBlob } from "./compressPng";
+import { isMostlyBlankWhitePng } from "./pngBlankDetection";
 import {
   forceLayout,
   renderNodeToPng,
@@ -22,37 +23,6 @@ function pageHasVerseText(page: VersePage): boolean {
 
 function renderHasVerseText(node: HTMLElement): boolean {
   return (node.textContent?.trim().length ?? 0) > 0;
-}
-
-/** Detects the all-white PNG html-to-image produces when capture sees no painted content. */
-async function isMostlyBlankWhitePng(blob: Blob): Promise<boolean> {
-  try {
-    const bitmap = await createImageBitmap(blob);
-    const sampleW = Math.min(96, bitmap.width);
-    const sampleH = Math.min(54, bitmap.height);
-    const canvas = document.createElement("canvas");
-    canvas.width = sampleW;
-    canvas.height = sampleH;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      bitmap.close();
-      return false;
-    }
-    ctx.drawImage(bitmap, 0, 0, sampleW, sampleH);
-    bitmap.close();
-    const { data } = ctx.getImageData(0, 0, sampleW, sampleH);
-
-    let whiteish = 0;
-    const pixels = data.length / 4;
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i]! > 248 && data[i + 1]! > 248 && data[i + 2]! > 248) {
-        whiteish++;
-      }
-    }
-    return pixels > 0 && whiteish / pixels > 0.98;
-  } catch {
-    return false;
-  }
 }
 
 async function exportLooksBlank(

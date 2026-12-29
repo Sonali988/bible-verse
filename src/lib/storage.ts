@@ -245,14 +245,23 @@ export function loadBackgroundSlotsMeta(): Pick<BackgroundSlots, "selectedIndex"
   }
 }
 
+function legacySingleBackgroundDataUrl(): string | null {
+  try {
+    const raw = localStorage.getItem(K_BG_DATA_URL);
+    return raw && raw.trim().length > 0 ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Legacy inline images in localStorage (pre-IndexedDB). */
-export function loadLegacyInlineBackgrounds(): BackgroundSlots | null {
+function loadLegacyInlineBackgrounds(): BackgroundSlots | null {
   try {
     const raw = JSON.parse(localStorage.getItem(K_BACKGROUNDS) ?? "null");
     if (!raw || typeof raw !== "object" || !Array.isArray((raw as { images?: unknown }).images)) {
       return null;
     }
-    return normalizeBackgroundSlots(raw, loadBackgroundDataUrl());
+    return normalizeBackgroundSlots(raw, legacySingleBackgroundDataUrl());
   } catch {
     return null;
   }
@@ -291,33 +300,6 @@ export async function saveLocalBackgroundSlots(
   return metaOk && imagesOk;
 }
 
-/** @deprecated Legacy single background — migrated into `backgrounds` on load. */
-export function loadBackgroundDataUrl(): string | null {
-  try {
-    const raw = localStorage.getItem(K_BG_DATA_URL);
-    return raw && raw.trim().length > 0 ? raw : null;
-  } catch {
-    return null;
-  }
-}
-
-/** @deprecated Backgrounds are stored in `PersistedState.backgrounds`. */
-export function saveBackgroundDataUrl(url: string | null): boolean {
-  try {
-    if (!url?.trim()) {
-      localStorage.removeItem(K_BG_DATA_URL);
-      return true;
-    }
-    localStorage.setItem(K_BG_DATA_URL, url);
-    return true;
-  } catch (e) {
-    console.warn(
-      "Could not save background image to browser storage (file may be too large).",
-      e,
-    );
-    return false;
-  }
-}
 
 export function loadPersisted(): Partial<PersistedState> {
   try {

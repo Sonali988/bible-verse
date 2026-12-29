@@ -7,7 +7,7 @@ import {
   type ExportSmokeCase,
 } from "./exportSmokeFixtures";
 
-export type ExportSmokeCaseResult = {
+type ExportSmokeCaseResult = {
   id: string;
   ok: boolean;
   error?: string;

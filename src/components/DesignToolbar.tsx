@@ -261,13 +261,6 @@ export function DesignToolbar({
       </div>
 
       <p className="design-toolbar__section-label">Text shadow</p>
-      <p className="hint" style={{ marginTop: 0, marginBottom: "0.5rem" }}>
-        Wide cloudy glow behind title and verses. Default cloud color is white;
-        on bright blue or white plates, pick a dark navy or black cloud so white
-        lettering stays sharp.{" "}
-        {CARD_TEXT_SHADOW_OPTIONS.find((o) => o.value === typography.textShadow)
-          ?.hint ?? ""}
-      </p>
       <div className="design-toolbar__row design-toolbar__row--controls">
         <label className="toolbar-field toolbar-field--wide">
           <span>Preset (title + verses)</span>
