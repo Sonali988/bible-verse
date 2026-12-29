@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:export": "playwright test"
   },
   "dependencies": {
     "@fontsource/noto-sans": "^5.2.10",
@@ -22,6 +23,7 @@
     "sql.js": "^1.12.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@types/file-saver": "^2.0.7",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
